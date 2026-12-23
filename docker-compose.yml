@@ -77,14 +77,20 @@ services:
       dockerfile: services/domain_mcp/Dockerfile
     ports: ["8101:8101"]
 
-  auth:  # B
+  auth:  # B - always on: web asks it about every request
     <<: *service
     image: dsd/auth
     build:
       context: .
       dockerfile: services/auth/Dockerfile
     ports: ["8001:8001"]
-    profiles: [stretch]
+
+  web:  # B - http://localhost:5173
+    image: dsd/web
+    build: web
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on: [auth, inventory, simulator, memory, learning]
+    profiles: [web]  # delete this line once web/Dockerfile is on main; until then it would break `make up`
 
   pricing_agent:  # C
     <<: *service
