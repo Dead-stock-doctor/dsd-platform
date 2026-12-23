@@ -21,7 +21,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 # run_day.py sets the learning mode itself (on unless --no-learning), so the flag must match the run.
 DEFAULT_CMD = "python scripts/run_day.py --day {day} --speed 6000 --manager approve {learning}"
-DEFAULT_RESET = "python scripts/seed.py --reset --days 30"
+DEFAULT_RESET = "python scripts/seed.py --reset --days 30 --seed {seed}"
 
 
 def split_cmd(cmd: str) -> list[str]:
@@ -66,7 +66,7 @@ def sh(cmd: str, verbose: bool) -> None:
 def run(c: httpx.Client, args, learning_on: bool) -> dict[int, float]:
     field = "regret_on" if learning_on else "regret_off"
     if args.reset_cmd:
-        sh(args.reset_cmd, args.verbose)  # the store starts again from day 1
+        sh(args.reset_cmd.format(seed=args.seed), args.verbose)  # the store starts again from day 1
     post(c, f"{args.memory}/admin/reset")
     post(c, f"{args.learning}/mode", {"learning": learning_on})
     print(f"\n=== learning {'ON' if learning_on else 'OFF'} ===")
@@ -91,7 +91,8 @@ def main() -> None:
                     help="command per day, run from the repo root; {day}, {seed} and {learning} (empty or "
                          "--no-learning) are substituted")
     ap.add_argument("--reset-cmd", default=os.getenv("RESET_CMD", DEFAULT_RESET),
-                    help="command that starts the store again before each run; empty to skip")
+                    help="command that starts the store again before each run ({seed} substituted); empty to "
+                         "skip. The simulator's demand and weather follow its own SIM_SEED: restart it to change")
     ap.add_argument("--learning", default=os.getenv("EXPERIMENT_LEARNING_URL", "http://localhost:8006"))
     ap.add_argument("--memory", default=os.getenv("EXPERIMENT_MEMORY_URL", "http://localhost:8005"))
     ap.add_argument("--timeout", type=float, default=600, help="seconds to wait for each nightly job")
