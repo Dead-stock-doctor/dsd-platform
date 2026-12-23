@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-23 · Orchestration (B)
+
+Contract text only; no field changed.
+
+- **D38 · `AgentTask.stock` leaves out the at-risk SKU.** The item is already in `AgentTask.batch`; listing it twice
+  would let an agent pair it with itself or read two different unit counts. (Asked for by C.)
+
 ## 2026-12-23 · Data and store (A)
 
 No contract model changed.
