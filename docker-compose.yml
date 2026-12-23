@@ -1,0 +1,140 @@
+# Owner: A. Build context is the repo root for every service. Stretch services: --profile stretch.
+name: dead-stock-doctor
+
+x-service: &service
+  env_file: .env
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: dsd
+      POSTGRES_PASSWORD: dsd
+      POSTGRES_DB: dsd
+    ports: ["${DB_HOST_PORT:-5432}:5432"]
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dsd -d dsd"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports: ["${REDIS_HOST_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  simulator:  # A
+    <<: *service
+    image: dsd/simulator
+    build:
+      context: .
+      dockerfile: services/simulator/Dockerfile
+    ports: ["8004:8004"]
+
+  inventory:  # A
+    <<: *service
+    image: dsd/inventory
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    ports: ["8002:8002"]
+
+  watchdog:  # A - same image as inventory
+    <<: *service
+    image: dsd/inventory
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    command: ["/repo/.venv/bin/python", "-m", "app.watchdog"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      inventory: {condition: service_started}
+
+  orchestrator:  # B
+    <<: *service
+    image: dsd/orchestrator
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    ports: ["8010:8010"]
+
+  domain_mcp:  # B
+    <<: *service
+    image: dsd/domain_mcp
+    build:
+      context: .
+      dockerfile: services/domain_mcp/Dockerfile
+    ports: ["8101:8101"]
+
+  auth:  # B
+    <<: *service
+    image: dsd/auth
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    ports: ["8001:8001"]
+    profiles: [stretch]
+
+  pricing_agent:  # C
+    <<: *service
+    image: dsd/pricing_agent
+    build:
+      context: .
+      dockerfile: services/pricing_agent/Dockerfile
+    ports: ["8201:8201"]
+
+  bundle_agent:  # C
+    <<: *service
+    image: dsd/bundle_agent
+    build:
+      context: .
+      dockerfile: services/bundle_agent/Dockerfile
+    ports: ["8202:8202"]
+
+  memory:  # C
+    <<: *service
+    image: dsd/memory
+    build:
+      context: .
+      dockerfile: services/memory/Dockerfile
+    ports: ["8005:8005"]
+
+  learning:  # C
+    <<: *service
+    image: dsd/learning
+    build:
+      context: .
+      dockerfile: services/learning/Dockerfile
+    ports: ["8006:8006"]
+
+  loyalty_agent:  # C
+    <<: *service
+    image: dsd/loyalty_agent
+    build:
+      context: .
+      dockerfile: services/loyalty_agent/Dockerfile
+    ports: ["8203:8203"]
+    profiles: [stretch]
+
+  b2b_agent:  # C
+    <<: *service
+    image: dsd/b2b_agent
+    build:
+      context: .
+      dockerfile: services/b2b_agent/Dockerfile
+    ports: ["8204:8204"]
+    profiles: [stretch]
+
+volumes:
+  pgdata:
