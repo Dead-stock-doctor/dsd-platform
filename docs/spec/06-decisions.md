@@ -2,6 +2,34 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-23 · Data and store (A)
+
+No contract model changed.
+
+- **D37 · `auth` and `web` start with the default stack**, no longer behind `--profile stretch`: nginx in `web` asks
+  `auth` about every request. Sign-in stays off until Google is configured.
+- **D36 · Events go through an outbox.** Inventory and the Watchdog write each event in the transaction it describes and
+  then publish it, so a crash or a Redis outage neither loses an event nor announces a change that was rolled back.
+- **D35 · Failing handlers** in `dsd_common.bus` are retried with backoff; after 5 attempts the event moves to the
+  stream `dsd.dead`. Connection errors are retried for as long as they last.
+- **D34 · One pending proposal per batch.** A new proposal withdraws the older pending one, and so does the batch
+  selling out or expiring. Withdrawn proposals are not listed, and approving one answers 409. (Asked for by B.)
+- **D33 · Overrides** (refines D15). `override` is true only when the price differs from the proposed one. A manager may
+  go below the floor but not above `list_price`. Only `markdown` and `bundle` change `batch.price`; offers and B2B
+  deals are private.
+- **D32 · One `outcome.recorded` per batch, on the day it sells out or expires**, published just before `day.closed`. A
+  batch still on sale has no waste yet, so an earlier outcome would teach that any price sells everything.
+  `revenue`, `units_sold` and `actions` cover that last day only, to match `/replay`.
+- **D31 · Watchdog limits.** A batch is judged after 3 simulated hours on the shelf (the velocity window) and only within
+  48 h of expiry; otherwise slow sellers such as cocoa are flagged constantly.
+- **D30 · Replay** applies one discount from opening time, over the hours that were really simulated. Each batch and hour
+  has one random number from `SIM_SEED`, so a replay meets the same shoppers as the real day.
+- **D29 · Deliveries are stocked up front** (30 days) and appear when they arrive. Milk, bread and salad arrive overstocked
+  every morning and expire the same day. Days 1 and 2 are always rainy, so the demo starts with surplus milk.
+- **D28 · The simulated clock lives in Redis** and only the simulator moves it. The store is open 8:00 to 22:00; once hour
+  9 has run it is 10:00, and prices decided then apply from hour 10. Each finished hour wakes the Watchdog, which
+  replaces the stub of D26.
+
 ## 2026-12-23 · Bootstrap (filled where the brief was silent)
 
 - **D27 · Compose host ports are overridable.** `db` and `redis` publish `${DB_HOST_PORT:-5432}` and

@@ -90,7 +90,6 @@ services:
     build: web
     ports: ["127.0.0.1:5173:5173"]
     depends_on: [auth, inventory, simulator, memory, learning]
-    profiles: [web]  # delete this line once web/Dockerfile is on main; until then it would break `make up`
 
   pricing_agent:  # C
     <<: *service
