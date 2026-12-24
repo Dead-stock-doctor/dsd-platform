@@ -16,7 +16,7 @@ rejects a payload of the wrong type; read with `payload_of(event)`.
 | `price.proposed` | orchestrator (B) | inventory (A) | `proposal_id, run_id, batch_id, price, discount, tier="manager", rationale, lesson_ids, agent?` |
 | `price.approved` | inventory (A) | orchestrator (B) | `proposal_id, batch_id, price, approved_by, override` |
 | `sale.completed` | inventory (A) | orchestrator (B) | `batch_id, units, price, channel` (shelf/bundle/offer/b2b) |
-| `b2b.reply.received` | simulator cafés (A, stretch) | orchestrator (B, stretch) | `thread_id, batch_id, text, verdict="clean"` |
+| `b2b.reply.received` | simulator cafés (A, stretch) | b2b_agent (C, stretch); orchestrator (B, stretch) | `thread_id, batch_id, text, verdict="clean"` |
 | `day.closed` | Watchdog (A) | learning (C) | `store_id, sim_day` |
 | `outcome.recorded` | inventory (A) | learning (C) | `batch_id, sim_day, revenue, units_sold, units_wasted, actions: [ActionRecord]` |
 

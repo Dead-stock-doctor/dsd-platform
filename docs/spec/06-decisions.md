@@ -2,6 +2,24 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-24 · Offers and bulk deals sell (C for A, with A's agreement)
+
+No contract change. Shared docs change, so it needs a thumbs-up from A and B.
+
+- **D46 · Offers and bulk deals sell in the simulator, and replay counts them.** Each simulated hour, after shelf sales,
+  the simulator reads today's `offer` and `b2b_deal` proposals from inventory (status auto, approved or overridden) and,
+  from the hour after each was made: loyalty members redeem an offer on channel `offer`, at its price, while stock lasts
+  and only that day; the partner café named in a deal (else the biggest buyer of the category) buys at most its
+  `max_qty` on channel `b2b` once, if the price is at or below its hidden walk-away price for the day, and otherwise
+  answers once with a counter-offer as `b2b.reply.received` (`thread_id = "<partner>:<batch_id>"`), which the B2B agent
+  reads. The offer names its segment as a leading `[segment]` and the deal its partner by id in the rationale, as the
+  agents already write them. Segments and partners are public: `GET /loyalty/segments`, `GET /partners`. `/replay`
+  keeps offer and deal sales as they really were, in their hours, and simulates only the shelf around them, so
+  `recovery` is the whole day's revenue from every channel, like `outcome.recorded`.
+- **The 503s** ("inventory failed:", "repeat this hour") came from reusing an idle HTTP connection that inventory's
+  server was closing: both sides dropped idle connections after 5 s. The simulator now drops them after 2 s and tries a
+  call once more if the connection broke before any answer (every inventory call it makes is safe to repeat).
+
 ## 2026-12-24 · Replay from the decision hour (A, asked for by C)
 
 Contract change: one optional field. It needs B's approval.

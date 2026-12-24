@@ -15,15 +15,15 @@ from pathlib import Path
 from dsd_common import hostenv
 
 ROOT = Path(__file__).resolve().parents[1]
-SIMULATOR_TABLES = ("label", "hour_run", "opening_stock")
-
-
 async def clear_simulator(engine) -> None:
+    """Empty every table of the simulator schema, so a table added later cannot keep yesterday's data. A stale
+    shelf_sale (D45) made the next run replay the old run's sales and skip noting its opening stock."""
     from sqlalchemy import text
     async with engine.begin() as conn:
-        for table in SIMULATOR_TABLES:
-            if await conn.scalar(text("SELECT to_regclass(:t)"), {"t": f"simulator.{table}"}):
-                await conn.execute(text(f"TRUNCATE simulator.{table}"))
+        tables = list(await conn.scalars(text(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'simulator' ORDER BY tablename")))
+        if tables:
+            await conn.execute(text("TRUNCATE " + ", ".join(f'simulator."{t}"' for t in tables)))
 
 
 async def clear_events() -> None:
