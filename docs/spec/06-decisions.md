@@ -2,6 +2,23 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-24 · Project check (A, for all three)
+
+No contract model changed. D41 and D42 write down what C's code already did.
+
+- **D44 · Lessons are merged only when they say the same thing:** similarity > 0.90, the same situation and the same
+  `suggested_discount`. Situations are one template, so with real embeddings rain and clear days score 0.903 and 0-6 h and
+  6-12 h score 0.97; similarity alone lost lessons and activated the wrong ones. The bundle agent cites only lessons it used.
+- **D43 · Ports are published on 127.0.0.1 only.** Services trust their callers; sign-in is checked by nginx in `web`.
+- **D42 · Probation.** Agents only see active and pinned lessons, so a candidate could never collect its 3 uses. One that
+  the critic draws again on a later night, or whose situation and discount that night's replay supports again, goes active;
+  feedback then keeps or retires it. (The model is told not to repeat lessons, so code has to confirm them.)
+- **D41 · Posteriors credit the best allowed replayed arm** (`replay_best`), because sell-through always favours deeper cuts.
+  The bandit's RNG is seeded from batch, day and hour, so two runs of the same day can be compared.
+- **D40 · Kits have limits of their own.** Before, a kit could give its other items away and still be automatic.
+- **D39 · An automatic decision never raises `batch.price`** and never takes it below the batch's floor. A run that started
+  before a manager's approval could otherwise undo it. `POST /proposals` answers with the price that applies.
+
 ## 2026-12-23 · Orchestration (B)
 
 Contract text only; no field changed.
