@@ -4,12 +4,14 @@
     uv run python scripts/run_day.py --day 1 --to-hour 12           # just the morning
     uv run python scripts/run_day.py --day 1 --manager wait         # hold the clock until the queue is empty
     uv run python scripts/run_day.py --day 1 --days 10 --speed 6000 --manager approve --no-learning
+    uv run python scripts/run_day.py --day 1 --seed 42              # ERASE the store, then run day 1
 
 An hour starts only when the previous one has been dealt with, so a high --speed never outruns the services.
 """
 import argparse
 import asyncio
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -135,9 +137,18 @@ class Runner:
 async def set_learning(http: httpx.AsyncClient, on: bool) -> None:
     try:
         (await http.post(f"{os.environ['LEARNING_URL']}/mode", json={"learning": on})).raise_for_status()
-        print(f"learning {'on' if on else 'off'}")
-    except httpx.HTTPError as e:
-        print(f"learning mode not set ({type(e).__name__}); the learning service may not be ready")
+    except httpx.HTTPError as e:  # running on would mix up the experiment's two halves
+        raise DayFailed(f"learning mode not set: {e or type(e).__name__}") from e
+    print(f"learning {'on' if on else 'off'}")
+
+
+async def restock(seed: int) -> None:
+    if seed != int(os.environ["SIM_SEED"]):
+        print(f"note: the shoppers follow the simulator's own SIM_SEED ({os.environ['SIM_SEED']}), not {seed}")
+    p = await asyncio.create_subprocess_exec(sys.executable, str(ROOT / "scripts" / "seed.py"), "--reset", "--seed",
+                                             str(seed))
+    if await p.wait():
+        raise DayFailed("the store could not be restocked")
 
 
 async def main() -> None:
@@ -148,7 +159,10 @@ async def main() -> None:
     p.add_argument("--from-hour", type=int, default=OPEN_HOUR, help="first hour to simulate")
     p.add_argument("--to-hour", type=int, default=CLOSE_HOUR - 1, help="last hour to simulate; earlier than "
                                                                        f"{CLOSE_HOUR - 1} leaves the day open")
-    p.add_argument("--no-learning", action="store_true", help="turn learning off (POST /mode) before running")
+    p.add_argument("--seed", type=int, help="with --day 1: ERASE the store and restock it with this seed first. "
+                                            "Later days carry on with the same store")
+    p.add_argument("--learning", action=argparse.BooleanOptionalAction,
+                   help="switch learning on or off first (POST /mode); by default its mode is left alone")
     p.add_argument("--manager", choices=["none", "wait", "approve"], default="none",
                    help="pending proposals: leave them, hold the clock for a person, or approve as proposed")
     p.add_argument("--react-timeout", type=float, default=30, help="seconds to wait for decisions each hour")
@@ -160,7 +174,10 @@ async def main() -> None:
     hostenv.load(ROOT)
     async with httpx.AsyncClient(timeout=60) as http:
         try:
-            await set_learning(http, not args.no_learning)
+            if args.seed is not None and args.day == 1:
+                await restock(args.seed)
+            if args.learning is not None:
+                await set_learning(http, args.learning)
             runner = Runner(http, speed=args.speed, manager=args.manager, react_timeout=args.react_timeout,
                             learn_timeout=args.learn_timeout)
             for day in range(args.day, args.day + args.days):

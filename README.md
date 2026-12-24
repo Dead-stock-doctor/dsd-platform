@@ -41,7 +41,7 @@ Needs Docker, [uv](https://docs.astral.sh/uv/) and `make`.
 
 ```bash
 cp .env.example .env          # fill in secrets; change DB_HOST_PORT / REDIS_HOST_PORT if taken
-make up                       # docker compose up -d --build (add --profile stretch for auth/loyalty/b2b)
+make up                       # docker compose up -d --build (add --profile stretch for loyalty/b2b)
 curl localhost:8004/health    # simulator; also 8002, 8010, 8101, 8201, 8202, 8005, 8006
 make test                     # pytest for every package (uv sync --all-packages first)
 make down
@@ -54,8 +54,8 @@ Other targets: `make lint` (ruff), `make schemas` (re-export `docs/spec/schemas/
 - `main` always passes CI (ruff, pytest for every package, no schema drift).
 - Each person works on their own branch — `person-a`, `person-b`, `person-c` — or short `a/<task>`, `b/<task>`,
   `c/<task>` branches off it.
-- At each checkpoint, open a pull request from your branch into `main`; your reviewer (A reviews C, B reviews A,
-  C reviews B) approves it.
+- At each checkpoint, open a pull request from your branch into `main`; your reviewer (C reviews A, A reviews B,
+  B reviews C) approves it.
 - Contract changes: a `docs/spec/06-decisions.md` entry, `make schemas`, and B's approval in the same PR.
 
 ## Docs
