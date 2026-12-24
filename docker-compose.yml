@@ -1,4 +1,5 @@
 # Owner: A. Build context is the repo root for every service. Stretch services: --profile stretch.
+# Every port is on 127.0.0.1 only: the services trust their callers, and sign-in is checked by web's nginx.
 name: dead-stock-doctor
 
 x-service: &service
@@ -14,7 +15,7 @@ services:
       POSTGRES_USER: dsd
       POSTGRES_PASSWORD: dsd
       POSTGRES_DB: dsd
-    ports: ["${DB_HOST_PORT:-5432}:5432"]
+    ports: ["127.0.0.1:${DB_HOST_PORT:-5432}:5432"]
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - pgdata:/var/lib/postgresql/data
@@ -26,7 +27,7 @@ services:
 
   redis:
     image: redis:7
-    ports: ["${REDIS_HOST_PORT:-6379}:6379"]
+    ports: ["127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -39,7 +40,7 @@ services:
     build:
       context: .
       dockerfile: services/simulator/Dockerfile
-    ports: ["8004:8004"]
+    ports: ["127.0.0.1:8004:8004"]
 
   inventory:  # A
     <<: *service
@@ -47,7 +48,7 @@ services:
     build:
       context: .
       dockerfile: services/inventory/Dockerfile
-    ports: ["8002:8002"]
+    ports: ["127.0.0.1:8002:8002"]
 
   watchdog:  # A - same image as inventory
     <<: *service
@@ -67,7 +68,7 @@ services:
     build:
       context: .
       dockerfile: services/orchestrator/Dockerfile
-    ports: ["8010:8010"]
+    ports: ["127.0.0.1:8010:8010"]
 
   domain_mcp:  # B
     <<: *service
@@ -75,7 +76,7 @@ services:
     build:
       context: .
       dockerfile: services/domain_mcp/Dockerfile
-    ports: ["8101:8101"]
+    ports: ["127.0.0.1:8101:8101"]
 
   auth:  # B - always on: web asks it about every request
     <<: *service
@@ -83,7 +84,7 @@ services:
     build:
       context: .
       dockerfile: services/auth/Dockerfile
-    ports: ["8001:8001"]
+    ports: ["127.0.0.1:8001:8001"]
 
   web:  # B - http://localhost:5173
     image: dsd/web
@@ -97,7 +98,7 @@ services:
     build:
       context: .
       dockerfile: services/pricing_agent/Dockerfile
-    ports: ["8201:8201"]
+    ports: ["127.0.0.1:8201:8201"]
 
   bundle_agent:  # C
     <<: *service
@@ -105,7 +106,7 @@ services:
     build:
       context: .
       dockerfile: services/bundle_agent/Dockerfile
-    ports: ["8202:8202"]
+    ports: ["127.0.0.1:8202:8202"]
 
   memory:  # C
     <<: *service
@@ -113,7 +114,7 @@ services:
     build:
       context: .
       dockerfile: services/memory/Dockerfile
-    ports: ["8005:8005"]
+    ports: ["127.0.0.1:8005:8005"]
 
   learning:  # C
     <<: *service
@@ -121,7 +122,7 @@ services:
     build:
       context: .
       dockerfile: services/learning/Dockerfile
-    ports: ["8006:8006"]
+    ports: ["127.0.0.1:8006:8006"]
 
   loyalty_agent:  # C
     <<: *service
@@ -129,7 +130,7 @@ services:
     build:
       context: .
       dockerfile: services/loyalty_agent/Dockerfile
-    ports: ["8203:8203"]
+    ports: ["127.0.0.1:8203:8203"]
     profiles: [stretch]
 
   b2b_agent:  # C
@@ -138,7 +139,7 @@ services:
     build:
       context: .
       dockerfile: services/b2b_agent/Dockerfile
-    ports: ["8204:8204"]
+    ports: ["127.0.0.1:8204:8204"]
     profiles: [stretch]
 
 volumes:
