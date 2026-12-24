@@ -40,6 +40,9 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 ## agents (C, :8201 pricing, :8202 bundle, :8203 loyalty, :8204 b2b)
 `POST /a2a/tasks` `AgentTask` → `Proposal`, or **204** when there is nothing to propose. Answer within 20 s.
 
+`AgentTask.stock` lists every SKU except the at-risk one, including those with 0 units. The at-risk item and its units
+are in `AgentTask.batch`, so a kit takes that item from `batch` and the rest from `stock`.
+
 ## memory (C, :8005)
 | Method | Path | Request | Response |
 |---|---|---|---|

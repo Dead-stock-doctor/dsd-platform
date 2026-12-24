@@ -2,8 +2,10 @@
 
     python scripts/experiment.py --days 10 --seed 42
 
-Each day runs --day-cmd (default: A's scripts/run_day.py), then waits until learning's GET /curve has that
-day's value for the current run. Writes results/curve.json and prints average regret on days 6-10, on vs off.
+Before each run the store starts again from day 1 (--reset-cmd, default A's scripts/seed.py --reset) and memory
+is cleared, so both runs replay the same days. Each day runs --day-cmd (default A's scripts/run_day.py, with
+--no-learning in the off run), then waits until learning's GET /curve has that day's value for the run.
+Writes results/curve.json and prints average regret on days 6-10, on vs off.
 """
 import argparse
 import json
@@ -17,7 +19,9 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CMD = "python scripts/run_day.py --day {day} --seed {seed}"
+# run_day.py sets the learning mode itself (on unless --no-learning), so the flag must match the run.
+DEFAULT_CMD = "python scripts/run_day.py --day {day} --speed 6000 --manager approve {learning}"
+DEFAULT_RESET = "python scripts/seed.py --reset --days 30 --seed {seed}"
 
 
 def split_cmd(cmd: str) -> list[str]:
@@ -50,20 +54,25 @@ def wait_for_day(c: httpx.Client, learning: str, field: str, day: int, timeout: 
     raise TimeoutError(f"no {field} for day {day} within {timeout}s")
 
 
+def sh(cmd: str, verbose: bool) -> None:
+    try:
+        res = subprocess.run(split_cmd(cmd), cwd=ROOT, capture_output=not verbose, text=True)
+    except FileNotFoundError:
+        sys.exit(f"command not found: {cmd}")
+    if res.returncode != 0:
+        sys.exit(f"command failed ({cmd}):\n{res.stdout or ''}{res.stderr or ''}")
+
+
 def run(c: httpx.Client, args, learning_on: bool) -> dict[int, float]:
     field = "regret_on" if learning_on else "regret_off"
+    if args.reset_cmd:
+        sh(args.reset_cmd.format(seed=args.seed), args.verbose)  # the store starts again from day 1
     post(c, f"{args.memory}/admin/reset")
     post(c, f"{args.learning}/mode", {"learning": learning_on})
     print(f"\n=== learning {'ON' if learning_on else 'OFF'} ===")
     out = {}
     for d in range(1, args.days + 1):
-        cmd = args.day_cmd.format(day=d, seed=args.seed)
-        try:
-            res = subprocess.run(split_cmd(cmd), cwd=ROOT, capture_output=not args.verbose, text=True)
-        except FileNotFoundError:
-            sys.exit(f"day command not found: {cmd}")
-        if res.returncode != 0:
-            sys.exit(f"day command failed ({cmd}):\n{res.stdout or ''}{res.stderr or ''}")
+        sh(args.day_cmd.format(day=d, seed=args.seed, learning="" if learning_on else "--no-learning"), args.verbose)
         out[d] = wait_for_day(c, args.learning, field, d, args.timeout)
         print(f"day {d:2d}  regret Rs {out[d]:10.2f}")
     return out
@@ -79,7 +88,11 @@ def main() -> None:
     ap.add_argument("--days", type=int, default=10)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--day-cmd", default=os.getenv("DAY_CMD", DEFAULT_CMD),
-                    help="command per day, {day} and {seed} substituted, run from the repo root")
+                    help="command per day, run from the repo root; {day}, {seed} and {learning} (empty or "
+                         "--no-learning) are substituted")
+    ap.add_argument("--reset-cmd", default=os.getenv("RESET_CMD", DEFAULT_RESET),
+                    help="command that starts the store again before each run ({seed} substituted); empty to "
+                         "skip. The simulator's demand and weather follow its own SIM_SEED: restart it to change")
     ap.add_argument("--learning", default=os.getenv("EXPERIMENT_LEARNING_URL", "http://localhost:8006"))
     ap.add_argument("--memory", default=os.getenv("EXPERIMENT_MEMORY_URL", "http://localhost:8005"))
     ap.add_argument("--timeout", type=float, default=600, help="seconds to wait for each nightly job")
