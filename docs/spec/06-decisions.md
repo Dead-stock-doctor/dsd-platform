@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-24 · Replay from the decision hour (A, asked for by C)
+
+Contract change: one optional field. It needs B's approval.
+
+- **D45 · `ReplayAction.from_hour` (optional).** Replay keeps the real sales before that hour and applies the discount from
+  it on, to the units really left and with the same shoppers; `recovery` is still the whole day's shelf revenue. Without
+  it, replay answers for a discount from opening time, a choice nobody had when the Watchdog called at 15:00. An hour that
+  was not simulated answers 422. Days simulated before this change have no sales per batch on record and answer 409.
+
 ## 2026-12-24 · Project check (A, for all three)
 
 No contract model changed. D41 and D42 write down what C's code already did.
