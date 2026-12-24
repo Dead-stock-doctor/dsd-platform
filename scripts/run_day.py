@@ -25,6 +25,7 @@ from dsd_contracts import EventType, from_stream, payload_of, stream_name
 ROOT = Path(__file__).resolve().parents[1]
 SHELF_ACTIONS = ("markdown", "bundle")
 MANAGER = "run-day@localhost"
+TRIES, RETRY_WAIT = 5, 2.0  # an hour the simulator could not finish (503) is safe to repeat
 
 
 class DayFailed(RuntimeError):
@@ -55,9 +56,7 @@ class Runner:
               f"{'payday' if ctx['is_payday'] else 'no payday'}")
         for hour in range(first, last + 1):
             started = time.monotonic()
-            r = await self.http.post(f"{self.simulator}/day/{day}/hour/{hour}")
-            if r.is_error:
-                raise DayFailed(f"hour {hour}: simulator answered {r.status_code} {r.text}")
+            r = await self.sell(day, hour)
             print(f"  {hour:02d}:00  sold {r.json()['sales']:3d}")
             if not await clock.wait_followed("watchdog", timeout=30):
                 raise DayFailed("the watchdog did not react within 30 s; is it running?")
@@ -65,6 +64,17 @@ class Runner:
             await asyncio.sleep(max(0.0, 60 / self.speed - (time.monotonic() - started)))
         if last >= CLOSE_HOUR - 1:
             await self.finish(day)
+
+    async def sell(self, day: int, hour: int) -> httpx.Response:
+        for attempt in range(1, TRIES + 1):
+            r = await self.http.post(f"{self.simulator}/day/{day}/hour/{hour}")
+            if r.status_code != 503 or attempt == TRIES:
+                break
+            print(f"  {hour:02d}:00  {r.text}; try {attempt + 1} of {TRIES} in {RETRY_WAIT:g} s")
+            await asyncio.sleep(RETRY_WAIT)
+        if r.is_error:
+            raise DayFailed(f"hour {hour}: simulator answered {r.status_code} {r.text}")
+        return r
 
     async def react(self, now: SimNow) -> None:
         """Wait until the checkpoint of this hour, if there is one, has become decisions and labels."""
