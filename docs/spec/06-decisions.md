@@ -2,6 +2,26 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-28 · Shoppers order like real online shoppers (A)
+
+No contract change. Results from before this change cannot be compared with later ones: reset the store and run the
+learning-curve experiment again.
+
+- **D47 · Demand follows FreshRetailNet-50K** (Dingdong-Inc, CC BY 4.0: hourly online fresh orders of 898 stores in 18
+  Chinese cities, March to June 2024), because the product is for online delivery and quick commerce. Measured there on
+  in-stock hours only, comparing each product with itself in the same store:
+  - *Hour of day*: orders peak at 9-10 and 15-16; 18% come after 18:00, where our guess was 34%.
+  - *Weekday* (new): Monday to Friday 0.84-0.95, Saturday 1.20, Sunday 1.29. Day 1 is a Monday. `DayContext` does not
+    name the weekday.
+  - *Price*: average sensitivity of fresh goods 1.5, where ours was about 2.1. The dataset does not name its
+    categories, so their order is still ours.
+  - *Luck*: a good or bad day per batch (about 25% either way) and more variation per hour, both independent of price.
+    Days 1 and 2 have no day luck, so the demo always starts with surplus milk.
+
+  Decided by us, near what the data shows: rain +10% (measured +5 to 9%, less certain) and festivals +20% (public
+  holidays +16%), for every category. Still our own guess: units per day, hot weather, payday, cricket and freshness.
+  The dataset is not in the repo and nothing downloads it.
+
 ## 2026-12-24 · Offers and bulk deals sell (C for A, with A's agreement)
 
 No contract change. Shared docs change, so it needs a thumbs-up from A and B.
