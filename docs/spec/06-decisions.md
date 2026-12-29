@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-29 · A low-price extra in the basket (B)
+
+No contract change.
+
+- **D63 · Code picks and prices one extra per order.** It must suit a product in the basket (a fixed list of pairs), be
+  within `ADD_ON_WITHIN_HOURS` of its date, and cost no more than the rest of the basket. It is `ADD_ON_DISCOUNT` off
+  today's price, but never below cost, or below the floor in the last `BELOW_COST_WITHIN_HOURS`. It is one unit, never added
+  by itself, and the order checks it again. The sale is on channel `shelf` like other web orders (D56).
+
 ## 2026-12-29 · Shop, business portal and restocking (B; needs A's and C's agreement)
 
 No contract model changed. New service `storefront`; small additions to A's inventory (`/stock/popular`, `/restock`).
