@@ -25,6 +25,53 @@ No contract model changed. New service `storefront`; small additions to A's inve
   today's price, but never below cost, or below the floor in the last `BELOW_COST_WITHIN_HOURS`. It is one unit, never added
   by itself, and the order checks it again. The sale is on channel `shelf` like other web orders (D56).
 
+## 2026-12-29 · Leftovers of the 10-week plan (for A, B and C; owners away)
+
+D51 changes the contracts (new models and a key helper; no field of an existing model changed): it needs B's approval.
+D52 adds an optional loader to `libs/dsd_common` (A). Shared docs change, so it needs a thumbs-up from all three.
+
+- **D52 · Secrets from Azure Key Vault when `AZURE_KEYVAULT_URL` is set,** else from `.env` as before. Each service's
+  settings module calls `dsd_common.secrets.load_key_vault()` before `Settings()` reads the environment; it copies
+  the vault's secrets into the environment under their env names (`azure-openai-api-key` -> `AZURE_OPENAI_API_KEY`,
+  and `langfuse-base-url` -> `LANGFUSE_HOST`, the name the services read). A name that already has a value in the
+  environment or in `.env` is kept, so a laptop can still override one; leave it empty in `.env` to take it from the
+  vault. The credential is `DefaultAzureCredential` (`az login`, a managed identity, or `AZURE_TENANT_ID` /
+  `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET` in a container) with "get" on secrets. Values are never logged, only
+  names. A vault that cannot be reached, a missing credential or package logs a warning and the service starts on
+  `.env`, because a demo should not stop on a cloud outage. Without the variable nothing changes.
+- **D51 · The simulator's public tables and the day keys are contracts.** `GET /loyalty/segments` answers
+  `LoyaltySegments = {segment: LoyaltySegment{size, response_rate, affinity}}` and `GET /partners` answers
+  `Partners = {partner_id: Partner{name, buys, max_qty}}` (both D46); the simulator declares them as its response
+  models, so the JSON the loyalty and B2B agents read does not change, and the hidden rules (price sensitivity, a
+  café's walk-away price) can never leak into them. Idempotency keys are `<run>:<subject>:<channel>:<step>`; events of a
+  simulated day that no run started use run `day-<N>` (`day_key`). Sales and checkpoints end in an hour: the hour of
+  the day on the shelf (`day-3:<batch>:shelf:10`), the hour since day 1 for other channels
+  (`day-3:<batch>:offer:<proposal>:58`). `parse_day_key` reads (day, hour of the day) back from either and refuses any
+  other key. Inventory writes its keys with `day_key` and learning reads the sales of a day with `parse_day_key`,
+  where before each side had its own copy of the format.
+- **D50 · Two places where the build differs from the plan, on purpose.**
+  - *Checkpoint 2* ("a lesson changes the next day's proposal") is checked with a **pinned** lesson. With probation
+    (D42) a lesson written on night 1 is a candidate that agents do not see; it goes active when night 2 confirms
+    it, so on its own it reaches a proposal on day 3 at the earliest. A manager's pin makes it visible at once.
+    Shown on the real stack on 2026-12-29: a GPT-4o critic lesson was pinned and the next bread proposal (day 3)
+    cited it. Probation stays, because unconfirmed lessons from one bad day are what made prices worse before.
+  - *No Redis lock against overselling.* The plan's `DECRBY lock:<batch>` is replaced by the database: `POST /sales`
+    takes units with one conditional `UPDATE … WHERE units >= n`, and everything that changes one batch's proposals
+    takes the batch row with `SELECT … FOR UPDATE` (`services/inventory/app/proposals.py`). Stock lives in Postgres,
+    so a counter in Redis would be a second copy that can drift from it (after a reset, a crash or a replay), and
+    the database already orders writes to one row. Tested on Postgres:
+    `test_two_buyers_of_the_last_five_units_never_get_six`, `test_simultaneous_approvals_publish_once`.
+- **D49 · Out of scope for this project,** with what stands in for each. The demo runs on one machine with
+  `docker compose` and must stay cheap and reproducible.
+  - *Terraform*: there is no cloud estate to describe; `docker-compose.yml` is the whole deployment.
+  - *AKS*: compose runs the same images on a laptop or one VM; no cluster is needed for one simulated store.
+  - *ACR and Argo CD*: images are built locally by `docker compose build` and CI tests every PR; nothing is deployed
+    continuously.
+  - *Azure Service Bus*: Redis Streams is the bus (consumer groups, outbox D36, retries and the dead-letter stream D35).
+  - *Azure API Management, and its webhook route for café replies*: nginx in `web` is the only entry point and asks
+    `auth` about every request (D37, D43); café replies come from the simulator as `b2b.reply.received`, or from the
+    outreach tool server where that is built.
+
 ## 2026-12-28 · Shoppers order like real online shoppers (A)
 
 No contract change. Results from before this change cannot be compared with later ones: reset the store and run the

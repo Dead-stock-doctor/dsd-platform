@@ -15,7 +15,7 @@ A 10-day experiment shows regret with learning on vs off.
 ## What it is not
 
 Out of scope: AKS, API Management, Terraform, Azure Service Bus, monitoring stacks, and real POS, CRM or
-WhatsApp integrations. Shoppers, cafés and the clock are simulated.
+WhatsApp integrations. Shoppers, cafés and the clock are simulated. What replaces each platform piece: D49.
 
 ## Services
 
