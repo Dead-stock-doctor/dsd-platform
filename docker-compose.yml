@@ -90,6 +90,22 @@ services:
     environment:  # from the shell or .env; live needs --profile live (D62)
       CONTEXT_SOURCE: ${CONTEXT_SOURCE:-simulator}
 
+  outreach_mcp:  # B - offers out, café replies in (D59)
+    <<: *service
+    image: dsd/outreach_mcp
+    build:
+      context: .
+      dockerfile: services/outreach_mcp/Dockerfile
+    ports: ["127.0.0.1:8104:8104"]
+
+  pos_esl_mcp:  # B - shelf labels (D59)
+    <<: *service
+    image: dsd/pos_esl_mcp
+    build:
+      context: .
+      dockerfile: services/pos_esl_mcp/Dockerfile
+    ports: ["127.0.0.1:8105:8105"]
+
   auth:  # B - always on: web asks it about every request
     <<: *service
     image: dsd/auth

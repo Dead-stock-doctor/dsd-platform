@@ -13,7 +13,7 @@ regret, turns the worst cases into lessons and updates the bandit's posteriors �
 | Person | Role | Owns |
 |---|---|---|
 | A | Data and store | `libs/dsd_common/`, `services/simulator/`, `services/inventory/` (+ Watchdog), `docker-compose.yml`, `infra/`, `scripts/seed.py`, `scripts/run_day.py` |
-| B | Orchestration and web | `contracts/`, `services/orchestrator/`, `services/domain_mcp/`, `services/auth/`, `services/storefront/`, `web/` |
+| B | Orchestration and web | `contracts/`, `services/orchestrator/`, `services/domain_mcp/`, `services/pos_esl_mcp/`, `services/outreach_mcp/`, `services/auth/`, `services/storefront/`, `web/` |
 | C | AI and learning | `services/pricing_agent/`, `services/bundle_agent/`, `services/memory/`, `services/learning/`, `services/loyalty_agent/`, `services/b2b_agent/`, `scripts/experiment.py` |
 
 Shared by agreement: `docs/spec/`, `README.md`, `.env.example`, `CLAUDE.md`, `.github/`. Details and reviewers:
@@ -30,6 +30,8 @@ Everything runs on one machine with `docker compose`; shoppers, cafés and the c
 | `watchdog` (A) | – | Wakes after every simulated hour, flags at-risk batches (`checkpoint.due`), closes the day (`outcome.recorded`, `day.closed`) |
 | `orchestrator` (B) | 8010 | On `checkpoint.due` builds an `AgentTask`, asks the agents (LangGraph), applies the guardrails: small cuts go through on their own, the rest wait for a manager |
 | `domain_mcp` (B) | 8101 | MCP tools the orchestrator reads with: at-risk batches, stock, day context, lessons, posteriors |
+| `pos_esl_mcp` (B) | 8105 | MCP tools that put approved prices and kits on the shelf labels (simulator by default, a real POS/ESL webhook behind a flag), D59 |
+| `outreach_mcp` (B) | 8104 | MCP tools that send approved offers (push/CRM) and café deals (WhatsApp) with code-written text, and take café replies through Prompt Shields, D59 |
 | `auth` (B) | 8001 | Email/password accounts and Google sign-in; off (everyone is a demo manager) until configured, see `services/auth/README.md` |
 | `web` (B) | 5173 | Manager dashboard: Today's prices (approve or override), Offers and deals, Lessons (pin, retire), Learning curve |
 | `storefront` (B) | 8011 | Customer shop and business portal: web orders become real sales (`POST /sales`), restocks are new batches, a KYC agent advises and a manager decides, and code sets every negotiated price (D53–D57) |
