@@ -23,6 +23,7 @@ WhatsApp integrations. Shoppers, cafés and the clock are simulated. What replac
 |---|---|---|---|
 | simulator | 8004 | A | clock, shoppers, shelf labels, replay |
 | inventory | 8002 | A | stock, batches, sales, proposals |
+| context (profile `live`) | 8003 | A | real weather (Open-Meteo), local events, paydays per sim day (D62) |
 | watchdog | – | A | at-risk checkpoints, day close (inventory image) |
 | orchestrator | 8010 | B | builds AgentTasks, calls agents, applies guardrails |
 | domain_mcp | 8101 | B | MCP tools for the orchestrator |

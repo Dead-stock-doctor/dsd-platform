@@ -14,6 +14,13 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | GET | `/loyalty/segments` | – | `LoyaltySegments` = `{segment: {size, response_rate, affinity: [category]}}` (D46, D51) |
 | GET | `/partners` | – | `Partners` = `{partner_id: {name, buys: [category], max_qty}}` (D46, D51) |
 
+## context (A, :8003, profile `live`, D62)
+| Method | Path | Request | Response |
+|---|---|---|---|
+| GET | `/context/{sim_day}` | – | `DayContext` from real weather, local events and paydays; 404 when that date has no weather |
+| GET | `/context/{sim_day}/raw` | – | `ContextRecord {sim_day, date, weather, event, is_payday, raw, fetched_at}` |
+| POST | `/context/refresh` | – | `ContextRefresh {ok, days, error?}`; also runs at startup and every `CONTEXT_REFRESH_SECONDS` |
+
 ## inventory (A, :8002)
 | Method | Path | Request | Response |
 |---|---|---|---|
@@ -36,7 +43,8 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | GET | `/runs/{run_id}` | – | `RunView` |
 
 ## domain_mcp (B, :8101) — MCP tools, not HTTP
-`get_at_risk_batches`, `get_stock`, `get_day_context`, `get_lessons`, `get_posteriors`.
+`get_at_risk_batches`, `get_stock`, `get_day_context`, `get_lessons`, `get_posteriors`. `get_day_context` asks the
+simulator, or the context service when `CONTEXT_SOURCE=live` (falling back to the simulator, D62).
 
 ## auth (B, :8001, stretch)
 `GET /auth/login`, `GET /auth/callback`, `GET /.well-known/jwks.json`.

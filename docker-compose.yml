@@ -1,4 +1,5 @@
 # Owner: A. Build context is the repo root for every service. Stretch services: --profile stretch.
+# The context service (real weather, D62): --profile live, with CONTEXT_SOURCE=live for domain_mcp.
 # Every port is on 127.0.0.1 only: the services trust their callers, and sign-in is checked by web's nginx.
 name: dead-stock-doctor
 
@@ -62,6 +63,15 @@ services:
       redis: {condition: service_healthy}
       inventory: {condition: service_started}
 
+  context:  # A - real weather, events and paydays (D62); domain_mcp reads it only when CONTEXT_SOURCE=live
+    <<: *service
+    image: dsd/context
+    build:
+      context: .
+      dockerfile: services/context/Dockerfile
+    ports: ["127.0.0.1:8003:8003"]
+    profiles: [live]
+
   orchestrator:  # B
     <<: *service
     image: dsd/orchestrator
@@ -77,6 +87,8 @@ services:
       context: .
       dockerfile: services/domain_mcp/Dockerfile
     ports: ["127.0.0.1:8101:8101"]
+    environment:  # from the shell or .env; live needs --profile live (D62)
+      CONTEXT_SOURCE: ${CONTEXT_SOURCE:-simulator}
 
   auth:  # B - always on: web asks it about every request
     <<: *service

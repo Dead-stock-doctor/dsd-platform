@@ -2,6 +2,31 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-29 · Context service: real weather, events and paydays (A)
+
+Contract change: a new public API and two models (`ContextRecord`, `ContextRefresh`); `DayContext` is unchanged. It
+needs B's approval. Experiments are unchanged: domain_mcp still asks the simulator unless `CONTEXT_SOURCE=live`.
+
+- **D62 · `services/context` (:8003, compose profile `live`) knows the real day.** Once at startup and every
+  `CONTEXT_REFRESH_SECONDS` (3600) it pulls Open-Meteo's free daily forecast (no key; only `STORE_LAT`/`STORE_LON` and
+  `STORE_TZ` leave the machine) for the last 7 and next 16 days, reads a local events file and the payday calendar, and
+  stores one JSONB record per local date in the schema `context`. A failed pull is logged in `context.pull` and keeps
+  the last good records. Endpoints: `GET /context/{sim_day}` → `DayContext` (404 when that date has no weather),
+  `GET /context/{sim_day}/raw` → `ContextRecord`, `POST /context/refresh` → `ContextRefresh`.
+  - *Sim day ↔ date:* sim day N is `start_date + (N - 1)` days; `start_date` is `CONTEXT_START_DATE`, else the store's
+    local date when the service first started, stored in `context.anchor` so restarts keep the mapping.
+  - *Weather* in the simulator's words, so lessons keep matching: daily precipitation ≥ `CONTEXT_RAIN_MM` (2.0 mm) is
+    `rain`; else a daily maximum ≥ `CONTEXT_HOT_C` (35 °C) is `hot`; else `clear`. A day missing either value is not
+    stored.
+  - *Events:* `[{date: YYYY-MM-DD or MM-DD (yearly), event, name}]` from `CONTEXT_EVENTS_FILE`; use the simulator's
+    names (`festival`, `cricket_match`). *Paydays:* the real day of the month is in `CONTEXT_PAYDAYS` (5, 20). The
+    simulator counts months of 30 sim days instead, so the two sources can disagree on paydays.
+  - *Hour* follows the simulated clock like the simulator's (current hour on the current day, else opening time).
+  - *domain_mcp:* `get_day_context` reads the context service when `CONTEXT_SOURCE=live` and falls back to the
+    simulator, with a log line, when it answers an error, breaks the contract or is down; default `simulator`.
+  - Real weather does not change the simulated shoppers, whose demand still follows the simulator's own day. Live mode is
+    for showing the agents the real day, not for experiments.
+
 ## 2026-12-29 · A reset clears the orchestrator; withdrawn proposals say so (C)
 
 No contract change: the orchestrator's `action` table is internal, and `GET /offers` keeps its statuses. Owners
