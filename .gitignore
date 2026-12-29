@@ -3,7 +3,10 @@
 __pycache__/
 *.pyc
 node_modules/
-results/
+results/*
+!results/README.md
+!results/curve_10.json
+!results/curve_30.json
 .pytest_cache/
 .ruff_cache/
 dist/

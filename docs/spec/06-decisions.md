@@ -2,6 +2,24 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-29 · A reset clears the orchestrator; withdrawn proposals say so (C)
+
+No contract change: the orchestrator's `action` table is internal, and `GET /offers` keeps its statuses. Owners
+unavailable; to be reviewed by A (seed.py) and B (orchestrator).
+
+- **D60 · `seed.py --reset` starts every service's run state again, and the orchestrator records withdrawals.**
+  - `--reset` now also empties the `orchestrator` schema: runs, actions, offer sales and the LangGraph checkpoint
+    tables (every table except `checkpoint_migrations`, which tells LangGraph its tables exist). Before, a reset kept
+    the old run's open offers, so `offers_sent(batch_id, sim_day)` refused offers on the same day of the next run and
+    experiments were not comparable. As with the simulator schema, a table added later is emptied too.
+  - `--reset-learning` (needs `--reset`) also calls memory's and learning's dev-only `POST /admin/reset`: lessons and
+    posteriors, and outcomes, batch regret, nightly runs and the daily regret behind `GET /curve`. Without it the
+    curve survives, which `scripts/experiment.py` relies on between its learning-off and learning-on halves.
+  - Inventory withdraws a batch's older pending proposal when a newer one is recorded (D34); the orchestrator's
+    action for it now says `withdrawn` instead of staying `pending`. The dispatcher marks it right after inventory
+    records the new proposal, so a held price withdraws too. Withdrawn offers are not listed by `GET /offers`.
+    Proposals the Watchdog withdraws because the batch sold out or expired still read `pending` here.
+
 ## 2026-12-29 · Shop, business portal and restocking (B; needs A's and C's agreement)
 
 No contract model changed. New service `storefront`; small additions to A's inventory (`/stock/popular`, `/restock`).
