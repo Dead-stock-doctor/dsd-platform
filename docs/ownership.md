@@ -3,7 +3,7 @@
 | Person | Role | Owns | Reviewer |
 |---|---|---|---|
 | A | Data and store | `libs/dsd_common/`, `services/simulator/`, `services/inventory/` (+ Watchdog worker), `docker-compose.yml`, `infra/`, `scripts/seed.py`, `scripts/run_day.py` | C |
-| B | Orchestration and web | `contracts/`, `services/orchestrator/`, `services/domain_mcp/`, `services/auth/`, `web/` | A |
+| B | Orchestration and web | `contracts/`, `services/orchestrator/`, `services/domain_mcp/`, `services/auth/`, `services/storefront/`, `web/` | A |
 | C | AI and learning | `services/pricing_agent/`, `services/bundle_agent/`, `services/memory/`, `services/learning/`, `services/loyalty_agent/`, `services/b2b_agent/`, `scripts/experiment.py` | B |
 
 **Shared** (all three, changes by agreement): `docs/spec/`, `README.md`, `.env.example`, `CLAUDE.md`, `.github/`.

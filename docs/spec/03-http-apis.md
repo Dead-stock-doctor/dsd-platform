@@ -18,6 +18,8 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/stock` | – | `list[StockItem]` |
+| GET | `/stock/popular?days=7` | – | `[{sku, units}]`, most sold first |
+| POST | `/stock/{sku}/restock` | `{units: 1..1000}` + header `Idempotency-Key` | `BatchRecord` (201), a new batch at the original price |
 | GET | `/batches?at_risk=bool` | – | `list[BatchRecord]` (Batch + `status`) |
 | GET | `/batches/{batch_id}` | – | `BatchRecord` |
 | POST | `/sales` | `SaleIn {batch_id, units, price, channel, sim_day, sim_hour}` | `Ack` (201) |
@@ -38,6 +40,29 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 
 ## auth (B, :8001, stretch)
 `GET /auth/login`, `GET /auth/callback`, `GET /.well-known/jwks.json`.
+`POST /auth/signup` takes `kind: staff|customer|business`. nginx asks `GET /auth/verify` for dashboard requests (staff only)
+and `GET /auth/verify-shop` for storefront requests; both answer with `X-User-Email`, `X-User-Role` and `X-User-Id`.
+
+## storefront (B, :8011)
+Every request carries the `X-User-*` headers from nginx. `/shop` is for customers, `/business` for businesses, `/manage` for staff.
+
+| Method | Path | Request | Response |
+|---|---|---|---|
+| GET | `/shop/catalogue` | – | products with today's price, units and top picks |
+| POST, GET | `/shop/orders` | `{id, lines: [{sku, units, price}]}` | the order (201); my orders |
+| GET | `/business/requirements` | – | kinds of business and the papers each may send |
+| POST, GET | `/business/profile` | multipart form with two files | the registration (201), or null |
+| GET | `/business/window` | – | `{slot, closes_at, next_slot, next_opens_at, is_demo}` |
+| GET | `/business/catalogue` | – | packs with price and packs left (approved, window open) |
+| POST, GET | `/business/orders` | `{id, lines: [{sku, packs, pack_price, deal_id?}]}` | the order (201); my orders |
+| POST, GET | `/business/deals` | `{sku, packs}` | a bargain (201, night only); tonight's bargains |
+| POST | `/business/deals/{id}/offers` | `{price, text}` | the bargain with the negotiator's answer |
+| POST | `/business/deals/{id}/accept` | – | the agreed bargain |
+| GET | `/manage/businesses`, `/manage/documents/{id}` | – | registrations with the agent's checks; one document (manager) |
+| POST | `/manage/businesses/{id}/decision` | `{approve, note}` | the registration (manager) |
+| PUT | `/manage/window` | `{slot: morning\|night\|null}` | the window (manager) |
+| GET | `/manage/orders` | – | every web order |
+| POST | `/manage/orders/{id}/collected` | – | the order (manager) |
 
 ## agents (C, :8201 pricing, :8202 bundle, :8203 loyalty, :8204 b2b)
 `POST /a2a/tasks` `AgentTask` → `Proposal`, or **204** when there is nothing to propose. Answer within 20 s.
