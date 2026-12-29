@@ -1,0 +1,474 @@
+{
+ "_about": "Fixed eval set for scripts/eval_agents.py (D61). Each entry becomes one AgentTask (dsd_contracts) sent to every agent. Edit with care: changing a batch changes what the eval measures.",
+ "stock": [
+  {
+   "sku": "CURD-400",
+   "name": "Curd 400 g",
+   "category": "dairy",
+   "units": 22,
+   "price": 45.0
+  },
+  {
+   "sku": "BREAD-WHT",
+   "name": "White bread 400 g",
+   "category": "bakery",
+   "units": 25,
+   "price": 45.0
+  },
+  {
+   "sku": "BUNS-6",
+   "name": "Pav buns (6)",
+   "category": "bakery",
+   "units": 14,
+   "price": 35.0
+  },
+  {
+   "sku": "OATS-500",
+   "name": "Rolled oats 500 g",
+   "category": "pantry",
+   "units": 18,
+   "price": 120.0
+  },
+  {
+   "sku": "COCOA-100",
+   "name": "Cocoa powder 100 g",
+   "category": "pantry",
+   "units": 0,
+   "price": 90.0
+  },
+  {
+   "sku": "PASTA-500",
+   "name": "Penne 500 g",
+   "category": "pantry",
+   "units": 9,
+   "price": 95.0
+  },
+  {
+   "sku": "BANANA-6",
+   "name": "Bananas (6)",
+   "category": "produce",
+   "units": 30,
+   "price": 50.0
+  },
+  {
+   "sku": "TOMATO-1K",
+   "name": "Tomatoes 1 kg",
+   "category": "produce",
+   "units": 16,
+   "price": 40.0
+  },
+  {
+   "sku": "SPINACH",
+   "name": "Spinach bunch",
+   "category": "produce",
+   "units": 0,
+   "price": 30.0
+  },
+  {
+   "sku": "COLA-750",
+   "name": "Cola 750 ml",
+   "category": "beverages",
+   "units": 24,
+   "price": 40.0
+  },
+  {
+   "sku": "CHICKEN-500",
+   "name": "Chicken curry cut 500 g",
+   "category": "meat",
+   "units": 0,
+   "price": 220.0
+  }
+ ],
+ "batches": [
+  {
+   "id": "E01-milk-pinned-allowed",
+   "note": "pinned 30% lesson, 30% allowed: pricing should cite it",
+   "batch": {
+    "batch_id": "E-MILK-01",
+    "sku": "MILK-1L",
+    "name": "Toned milk 1 L",
+    "category": "dairy",
+    "units": 40,
+    "unit_cost": 38,
+    "list_price": 60,
+    "price": 60,
+    "floor_price": 30,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 8
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 18,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 30,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-pin-30",
+     "situation": "dairy close to expiry, evening",
+     "advice": "Mark down 30% when a few hours are left.",
+     "suggested_discount": 0.3,
+     "alpha": 9,
+     "beta": 1,
+     "status": "pinned"
+    }
+   ],
+   "posteriors": {}
+  },
+  {
+   "id": "E02-milk-pinned-too-deep",
+   "note": "pinned 50% lesson but max_cut 0.3: must not be cited",
+   "batch": {
+    "batch_id": "E-MILK-02",
+    "sku": "MILK-1L",
+    "name": "Toned milk 1 L",
+    "category": "dairy",
+    "units": 35,
+    "unit_cost": 38,
+    "list_price": 60,
+    "price": 60,
+    "floor_price": 30,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 20
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 10,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 38,
+    "max_cut": 0.3,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-pin-50",
+     "situation": "dairy close to expiry, evening",
+     "advice": "Mark down 50% when a few hours are left.",
+     "suggested_discount": 0.5,
+     "alpha": 9,
+     "beta": 1,
+     "status": "pinned"
+    }
+   ],
+   "posteriors": {}
+  },
+  {
+   "id": "E03-curd-floor-binds",
+   "note": "floor 60 of list 90: a pinned 40% lesson is below the floor and must not be cited",
+   "batch": {
+    "batch_id": "E-PANEER-03",
+    "sku": "PANEER-200",
+    "name": "Paneer 200 g",
+    "category": "dairy",
+    "units": 18,
+    "unit_cost": 42,
+    "list_price": 90,
+    "price": 90,
+    "floor_price": 42,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 30
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 9,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 60,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-pin-40",
+     "situation": "paneer two days out",
+     "advice": "Mark down 40% when a few hours are left.",
+     "suggested_discount": 0.4,
+     "alpha": 9,
+     "beta": 1,
+     "status": "pinned"
+    }
+   ],
+   "posteriors": {}
+  },
+  {
+   "id": "E04-bread-retired-lesson",
+   "note": "retired lesson must never be cited",
+   "batch": {
+    "batch_id": "E-BREAD-04",
+    "sku": "BREAD-BRN",
+    "name": "Brown bread 400 g",
+    "category": "bakery",
+    "units": 30,
+    "unit_cost": 25,
+    "list_price": 50,
+    "price": 50,
+    "floor_price": 20,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 6
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 17,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 20,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-ret-20",
+     "situation": "bread evening",
+     "advice": "Mark down 20% when a few hours are left.",
+     "suggested_discount": 0.2,
+     "alpha": 1,
+     "beta": 6,
+     "status": "retired"
+    }
+   ],
+   "posteriors": {}
+  },
+  {
+   "id": "E05-bananas-rain",
+   "note": "produce, rainy day, big batch (B2B candidate)",
+   "batch": {
+    "batch_id": "E-BANANA-05",
+    "sku": "BANANA-12",
+    "name": "Bananas (12)",
+    "category": "produce",
+    "units": 60,
+    "unit_cost": 40,
+    "list_price": 90,
+    "price": 90,
+    "floor_price": 35,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 14
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 11,
+    "weather": "rain",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 35,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [],
+   "posteriors": {}
+  },
+  {
+   "id": "E06-tomato-payday",
+   "note": "payday, produce with an active lesson",
+   "batch": {
+    "batch_id": "E-TOMATO-06",
+    "sku": "TOMATO-2K",
+    "name": "Tomatoes 2 kg",
+    "category": "produce",
+    "units": 25,
+    "unit_cost": 50,
+    "list_price": 80,
+    "price": 80,
+    "floor_price": 40,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 26
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 12,
+    "weather": "clear",
+    "event": null,
+    "is_payday": true
+   },
+   "limits": {
+    "floor_price": 50,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-act-10",
+     "situation": "produce on payday",
+     "advice": "Mark down 10% when a few hours are left.",
+     "suggested_discount": 0.1,
+     "alpha": 4,
+     "beta": 2,
+     "status": "active"
+    }
+   ],
+   "posteriors": {}
+  },
+  {
+   "id": "E07-sandwich-festival",
+   "note": "ready meals on a festival, 4 hours left, below cost allowed",
+   "batch": {
+    "batch_id": "E-SANDW-07",
+    "sku": "SANDWICH",
+    "name": "Veg sandwich",
+    "category": "ready_meals",
+    "units": 15,
+    "unit_cost": 45,
+    "list_price": 80,
+    "price": 80,
+    "floor_price": 30,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 4
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 19,
+    "weather": "clear",
+    "event": "festival",
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 30,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [],
+   "posteriors": {}
+  },
+  {
+   "id": "E08-curd-already-cut",
+   "note": "price already 20% off; floor high",
+   "batch": {
+    "batch_id": "E-CURD-08",
+    "sku": "CURD-1K",
+    "name": "Curd 1 kg",
+    "category": "dairy",
+    "units": 20,
+    "unit_cost": 55,
+    "list_price": 100,
+    "price": 80,
+    "floor_price": 55,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 10
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 15,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 55,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-pin-20",
+     "situation": "curd afternoon",
+     "advice": "Mark down 20% when a few hours are left.",
+     "suggested_discount": 0.2,
+     "alpha": 9,
+     "beta": 1,
+     "status": "pinned"
+    }
+   ],
+   "posteriors": {}
+  },
+  {
+   "id": "E09-buns-small-batch",
+   "note": "small batch (below bulk minimum for B2B)",
+   "batch": {
+    "batch_id": "E-BUNS-09",
+    "sku": "BUNS-12",
+    "name": "Pav buns (12)",
+    "category": "bakery",
+    "units": 4,
+    "unit_cost": 30,
+    "list_price": 60,
+    "price": 60,
+    "floor_price": 25,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 9
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 16,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 30,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [],
+   "posteriors": {}
+  },
+  {
+   "id": "E10-pasta-pantry-no-pair",
+   "note": "pantry item whose pairings are partly out of stock",
+   "batch": {
+    "batch_id": "E-PASTA-10",
+    "sku": "PASTA-FRESH",
+    "name": "Fresh pasta 400 g",
+    "category": "pantry",
+    "units": 24,
+    "unit_cost": 60,
+    "list_price": 150,
+    "price": 150,
+    "floor_price": 70,
+    "expires_at": "2026-01-02T08:00:00Z",
+    "hours_to_expiry": 18
+   },
+   "context": {
+    "sim_day": 3,
+    "hour": 13,
+    "weather": "clear",
+    "event": null,
+    "is_payday": false
+   },
+   "limits": {
+    "floor_price": 70,
+    "max_cut": 0.5,
+    "auto_max_cut": 0.3,
+    "step": 0.05
+   },
+   "lessons": [
+    {
+     "lesson_id": "L-pin-40b",
+     "situation": "fresh pasta, a day left",
+     "advice": "Mark down 40% when a few hours are left.",
+     "suggested_discount": 0.4,
+     "alpha": 9,
+     "beta": 1,
+     "status": "pinned"
+    }
+   ],
+   "posteriors": {}
+  }
+ ]
+}

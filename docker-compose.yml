@@ -58,6 +58,7 @@ services:
       context: .
       dockerfile: services/inventory/Dockerfile
     command: ["/repo/.venv/bin/python", "-m", "app.watchdog"]
+    environment: {METRICS_PORT: "9102"}  # D61: Prometheus scrapes the worker here (compose network only)
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -178,5 +179,49 @@ services:
     ports: ["127.0.0.1:8204:8204"]
     profiles: [stretch]
 
+  # --- profile "observability" (D61): docker compose --profile observability up -d ---------------------------------
+  prometheus:  # A - http://localhost:9090
+    image: prom/prometheus:v3.1.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090"]
+    profiles: [observability]
+
+  loki:  # A
+    image: grafana/loki:3.3.2
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes: [lokidata:/loki]
+    ports: ["127.0.0.1:${LOKI_HOST_PORT:-3100}:3100"]
+    profiles: [observability]
+
+  alloy:  # A - ships this project's container logs to Loki (needs the Docker socket, read-only)
+    image: grafana/alloy:v1.5.1
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data",
+              "/etc/alloy/config.alloy"]
+    environment: {COMPOSE_PROJECT: "${COMPOSE_PROJECT_NAME:-dead-stock-doctor}"}
+    volumes:
+      - ./infra/observability/alloy.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [loki]
+    profiles: [observability]
+
+  grafana:  # A - http://localhost:3000 (anonymous viewers; admin password from GRAFANA_ADMIN_PASSWORD)
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/dsd-overview.json
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:${GRAFANA_HOST_PORT:-3000}:3000"]
+    depends_on: [prometheus, loki]
+    profiles: [observability]
+
 volumes:
   pgdata:
+  promdata:
+  lokidata:

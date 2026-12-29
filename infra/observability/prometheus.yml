@@ -1,0 +1,31 @@
+# Owner: A (D61). Scrapes every service's /metrics on the compose network. The stretch agents (loyalty_agent,
+# b2b_agent) show as DOWN unless the stretch profile is up too.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: dsd
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - simulator:8004
+          - inventory:8002
+          - watchdog:9102
+          - orchestrator:8010
+          - storefront:8011
+          - domain_mcp:8101
+          - auth:8001
+          - pricing_agent:8201
+          - bundle_agent:8202
+          - memory:8005
+          - learning:8006
+          - loyalty_agent:8203
+          - b2b_agent:8204
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: "([^:]+):.*"
+        target_label: service
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
