@@ -72,6 +72,17 @@ D52 adds an optional loader to `libs/dsd_common` (A). Shared docs change, so it 
     `auth` about every request (D37, D43); café replies come from the simulator as `b2b.reply.received`, or from the
     outreach tool server where that is built.
 
+## 2026-12-29 · Small discounts until a batch's last day (C)
+
+No contract change.
+
+- **D48 · Hold back deep discounts while a batch can still sell tomorrow.** If a batch is still good after the store
+  opens tomorrow (8:00), the shelf-price bandit may cut at most `HOLD_BACK_MAX_CUT` (0.1). On the last day every
+  allowed arm stays. Why: a unit sold cheaply today may be one that would have sold at full price tomorrow, and learning
+  cannot see that because it judges only the last day (D32). Measured on the full app with D47 shoppers, 8 seeds, days
+  2-15, an empty database per run, learning on: profit +4.8% (higher in 8 of 8 seeds), units wasted unchanged.
+  `HOLD_BACK_MAX_CUT=1` turns it off.
+
 ## 2026-12-28 · Shoppers order like real online shoppers (A)
 
 No contract change. Results from before this change cannot be compared with later ones: reset the store and run the
