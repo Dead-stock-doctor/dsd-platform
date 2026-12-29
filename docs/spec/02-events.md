@@ -10,6 +10,11 @@ Each entry has a single field `event` holding the envelope JSON (`to_stream` / `
 (wall clock), `schema_version` (`"1.0"`), `payload`. Build with `make_event(type, payload_model, key)`, which
 rejects a payload of the wrong type; read with `payload_of(event)`.
 
+**Idempotency keys** (D51): `idempotency_key(run, subject, channel, step)` → `run:subject:channel:step`. Events of a
+simulated day that no run started use `day_key(sim_day, subject, channel, step)` → `day-<N>:…`; sales and checkpoints
+end in an hour (`day-3:<batch>:shelf:10` hour of the day, `day-3:<batch>:offer:<proposal>:58` hour since day 1), and
+`parse_day_key(key)` returns `(sim_day, hour of the day)`. Read keys with these helpers, never by splitting them.
+
 | Event | Publisher | Consumers | Payload fields |
 |---|---|---|---|
 | `checkpoint.due` | Watchdog (A) | orchestrator (B) | `store_id, sim_day, sim_hour, batch_ids, at_risk_units` |
