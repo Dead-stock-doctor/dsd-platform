@@ -82,7 +82,7 @@ Without Azure OpenAI settings the agents and the critic fall back to rules, so t
 
 | Profile | Command | Adds |
 |---|---|---|
-| default | `docker compose up -d --build` | db, redis, simulator, inventory, watchdog, orchestrator, domain_mcp, auth, web, pricing_agent, bundle_agent, memory, learning |
+| default | `docker compose up -d --build` | db, redis, simulator, inventory, watchdog, orchestrator, domain_mcp, auth, web, storefront, pricing_agent, bundle_agent, memory, learning |
 | `stretch` | `docker compose --profile stretch up -d --build` | loyalty_agent and b2b_agent (offers and café deals) |
 | `observability` | `docker compose --profile observability up -d` | *Not on `main` yet (open PR, Track 5):* Prometheus, Loki, Promtail, Grafana with one dashboard |
 
