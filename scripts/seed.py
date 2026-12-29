@@ -2,9 +2,12 @@
 
     uv run python scripts/seed.py                       # only if the store is empty
     uv run python scripts/seed.py --reset --days 30     # start again: ERASES sales, proposals, outcomes and events
+    uv run python scripts/seed.py --reset --reset-learning   # ... and what memory and learning have learned (ENV=dev)
 
-An empty store also stocks itself when inventory starts. --reset covers A's services and the event streams; other
-services clear their own data (memory: POST /admin/reset).
+An empty store also stocks itself when inventory starts. --reset covers A's services, the orchestrator's runs, actions
+and offers (and its LangGraph checkpoints) and the event streams (D56): a new run never inherits an old run's offers.
+--reset-learning also empties memory (lessons, posteriors) and learning (regret, outcomes, nightly runs) through their
+dev-only POST /admin/reset.
 """
 import argparse
 import asyncio
@@ -26,6 +29,33 @@ async def clear_simulator(engine) -> None:
             await conn.execute(text("TRUNCATE " + ", ".join(f'simulator."{t}"' for t in tables)))
 
 
+# LangGraph's migration table says which checkpoint tables exist; emptying it would replay migrations on restart.
+KEEP_ORCHESTRATOR = {"checkpoint_migrations"}
+
+
+async def clear_orchestrator(engine) -> list[str]:
+    """Empty the orchestrator's runs, actions, offer sales and checkpoints. A leftover open offer made
+    offers_sent(batch_id, sim_day) refuse the next run's offers, and a leftover run id made a new run a repeat (D56)."""
+    from sqlalchemy import text
+    async with engine.begin() as conn:
+        tables = [t for t in await conn.scalars(text(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'orchestrator' ORDER BY tablename"))
+            if t not in KEEP_ORCHESTRATOR]
+        if tables:
+            await conn.execute(text("TRUNCATE " + ", ".join(f'orchestrator."{t}"' for t in tables)))
+    return tables
+
+
+def reset_learning(memory_url: str, learning_url: str, transport=None) -> None:
+    """Clear lessons and posteriors (memory) and regret, outcomes and nightly runs (learning). Dev only."""
+    import httpx
+    with httpx.Client(timeout=30, transport=transport) as c:
+        for name, url in (("memory", memory_url), ("learning", learning_url)):
+            r = c.post(f"{url.rstrip('/')}/admin/reset")
+            if r.status_code != 200:
+                raise SystemExit(f"{name} refused the reset ({r.status_code}): {r.text[:200]}")
+
+
 async def clear_events() -> None:
     """Empty the streams but keep the consumer groups, so running services carry on."""
     from dsd_common.redis_client import get_redis
@@ -40,10 +70,14 @@ async def clear_events() -> None:
 async def main() -> None:
     p = argparse.ArgumentParser(description="Stock the store and put the clock back to day 1.")
     p.add_argument("--reset", action="store_true", help="erase the current store and the event streams first")
+    p.add_argument("--reset-learning", action="store_true",
+                   help="with --reset: also clear memory's lessons and posteriors and learning's regret (ENV=dev)")
     p.add_argument("--days", type=int, default=30, help="days of deliveries (default 30)")
     p.add_argument("--seed", type=int, help="seed for the quantities delivered (default SIM_SEED)")
     args = p.parse_args()
 
+    if args.reset_learning and not args.reset:
+        p.error("--reset-learning needs --reset")
     hostenv.load(ROOT)
     seed = args.seed if args.seed is not None else int(os.environ["SIM_SEED"])
     sys.path.insert(0, str(ROOT / "services" / "inventory"))
@@ -64,6 +98,10 @@ async def main() -> None:
             return
         await clear_events()
         await clear_simulator(store.engine)
+        if args.reset:
+            await clear_orchestrator(store.engine)
+        if args.reset_learning:
+            reset_learning(os.environ["MEMORY_URL"], os.environ["LEARNING_URL"])
         await clock.reset()
         n = await store.reseed(args.days, seed)
         print(f"Stocked {n} batches for {args.days} days (seed {seed}). The clock is at day 1, {clock.OPEN_HOUR}:00.")
