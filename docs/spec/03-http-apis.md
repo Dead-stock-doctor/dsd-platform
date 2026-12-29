@@ -46,6 +46,21 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 `get_at_risk_batches`, `get_stock`, `get_day_context`, `get_lessons`, `get_posteriors`. `get_day_context` asks the
 simulator, or the context service when `CONTEXT_SOURCE=live` (falling back to the simulator, D62).
 
+## pos_esl_mcp (B, :8105) and outreach_mcp (B, :8104) — MCP tools, not HTTP (D59)
+Every action takes `idempotency_key` (`run_id:batch_id:channel:step`) and answers `ToolResult`; a repeat is a no-op.
+
+| Server | Tool | Arguments |
+|---|---|---|
+| pos_esl_mcp | `set_price` | `SetPriceIn {batch_id, price}` |
+| pos_esl_mcp | `publish_bundle` | `PublishBundleIn {batch_id, price, bundle_price?, items}` |
+| pos_esl_mcp | `revoke` | `ShelfRevokeIn {batch_id, price?}` (label to put back) |
+| outreach_mcp | `send_push` | `SendPushIn {batch_id, proposal_id, price, segment?, text}` |
+| outreach_mcp | `send_whatsapp` | `SendWhatsAppIn {batch_id, proposal_id, price, partner_id?, text}` |
+| outreach_mcp | `revoke` | `OutreachRevokeIn {batch_id, proposal_id, channel: offer\|b2b}` |
+| outreach_mcp | `receive_reply` | `CafeReplyIn {thread_id, batch_id, text}` → Prompt Shields → `b2b.reply.received` |
+
+outreach_mcp also takes `POST /replies` with a `CafeReplyIn` body (202 with the `ToolResult`).
+
 ## auth (B, :8001, stretch)
 `GET /auth/login`, `GET /auth/callback`, `GET /.well-known/jwks.json`.
 `POST /auth/signup` takes `kind: staff|customer|business`. nginx asks `GET /auth/verify` for dashboard requests (staff only)

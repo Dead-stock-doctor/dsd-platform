@@ -45,6 +45,34 @@ unavailable; to be reviewed by A (seed.py) and B (orchestrator).
     records the new proposal, so a held price withdraws too. Withdrawn offers are not listed by `GET /offers`.
     Proposals the Watchdog withdraws because the batch sold out or expired still read `pending` here.
 
+## 2026-12-29 · Execution tool servers (B)
+
+Contract change: new models in `dsd_contracts.api` (no existing field changed). Owners were away; B to review.
+
+- **D59 · Approved actions leave the orchestrator only through two MCP servers**, like reads go through domain_mcp:
+  `pos_esl_mcp` (:8105) with `set_price`, `publish_bundle`, `revoke`, and `outreach_mcp` (:8104) with `send_push`,
+  `send_whatsapp`, `revoke` and `receive_reply`. Arguments are the fields of `SetPriceIn`, `PublishBundleIn`,
+  `ShelfRevokeIn`, `SendPushIn`, `SendWhatsAppIn`, `OutreachRevokeIn` and `CafeReplyIn`; every tool answers a
+  `ToolResult {tool, idempotency_key, adapter, status: done|published|withheld, repeated, detail}`. Names are in
+  `POS_ESL_TOOLS`, `OUTREACH_TOOLS` and `EXECUTION_TOOL_INPUTS`.
+  - **Idempotency.** Every action takes `idempotency_key` = `run_id:batch_id:channel:step` (four parts, no colons or
+    spaces inside a part). The servers keep the first result in Redis (`once:<server>:<tool>:<key>`, SET NX, 30 days,
+    `dsd_common.once`); a repeat does nothing and answers that result with `repeated: true`. A failed call frees its
+    key so a retry can do the work. The orchestrator uses steps `label` (shelf and kit), `send` and `revoke` (offers).
+  - **Only approved actions** reach them: an auto decision, or a manager's `price.approved`. A pending manager proposal
+    never does. A batch that sells out revokes its open offers through `outreach_mcp.revoke` (D46 offers).
+  - **Adapters.** `POS_ESL_ADAPTER` / `OUTREACH_ADAPTER` = `simulator` (default) or `real`. The simulator adapter sets the
+    label with `POST /labels` (a kit puts its item's price on the label, as before) and sends no offer: the simulator
+    already reads approved offers and deals from inventory (D46). `real` posts to `POS_ESL_WEBHOOK_URL`, sends push
+    offers and revocations to `CRM_WEBHOOK_URL` and café deals to the WhatsApp Cloud API (`WHATSAPP_TOKEN`,
+    `WHATSAPP_PHONE_ID`, `WHATSAPP_PARTNER_NUMBERS`), each only when its credentials are set; otherwise that call falls
+    back to the simulator and logs it. This narrows the "no real POS, CRM or WhatsApp" line of the overview: the
+    adapters exist, are off by default and are tested with mocked HTTP only.
+  - **Café replies in.** `receive_reply` (and `POST /replies` on outreach_mcp, for a messaging webhook) runs Azure
+    Prompt Shields when `AZURE_CONTENT_SAFETY_*` is set, as b2b_agent does; a flagged reply is withheld (logged, never
+    published), any other is published once as `b2b.reply.received` with `verdict="clean"`. The simulator's cafés keep
+    publishing that event directly, so nothing changes for the B2B agent.
+  - **Switch.** `DISPATCH_VIA_MCP` (orchestrator, default `true`); `false` restores the direct `POST /labels`.
 ## 2026-12-29 · Shop, business portal and restocking (B; needs A's and C's agreement)
 
 No contract model changed. New service `storefront`; small additions to A's inventory (`/stock/popular`, `/restock`).

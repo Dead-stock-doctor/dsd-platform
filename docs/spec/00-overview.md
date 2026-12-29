@@ -14,8 +14,9 @@ A 10-day experiment shows regret with learning on vs off.
 
 ## What it is not
 
-Out of scope: AKS, API Management, Terraform, Azure Service Bus, monitoring stacks, and real POS, CRM or
-WhatsApp integrations. Shoppers, cafés and the clock are simulated. What replaces each platform piece: D49.
+Out of scope: AKS, API Management, Terraform, Azure Service Bus and monitoring stacks. Shoppers, cafés and the
+clock are simulated; real POS, CRM and WhatsApp adapters exist behind flags but are off by default (D59). What
+replaces each platform piece: D49.
 
 ## Services
 
@@ -27,6 +28,8 @@ WhatsApp integrations. Shoppers, cafés and the clock are simulated. What replac
 | watchdog | – | A | at-risk checkpoints, day close (inventory image) |
 | orchestrator | 8010 | B | builds AgentTasks, calls agents, applies guardrails |
 | domain_mcp | 8101 | B | MCP tools for the orchestrator |
+| outreach_mcp | 8104 | B | offers out, café replies in (MCP, D59) |
+| pos_esl_mcp | 8105 | B | shelf labels (MCP, D59) |
 | auth (stretch) | 8001 | B | Google sign-in, JWT |
 | web | 5173 (dev) | B | manager dashboard |
 | pricing_agent | 8201 | C | Thompson-sampling bandit, no LLM |
