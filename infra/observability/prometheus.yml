@@ -15,6 +15,9 @@ scrape_configs:
           - orchestrator:8010
           - storefront:8011
           - domain_mcp:8101
+          - pos_esl_mcp:8105
+          - outreach_mcp:8104
+          - context:8003  # profile live only; DOWN otherwise
           - auth:8001
           - pricing_agent:8201
           - bundle_agent:8202
