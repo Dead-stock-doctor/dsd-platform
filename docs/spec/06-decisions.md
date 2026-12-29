@@ -73,6 +73,33 @@ Contract change: new models in `dsd_contracts.api` (no existing field changed). 
     published), any other is published once as `b2b.reply.received` with `verdict="clean"`. The simulator's cafés keep
     publishing that event directly, so nothing changes for the B2B agent.
   - **Switch.** `DISPATCH_VIA_MCP` (orchestrator, default `true`); `false` restores the direct `POST /labels`.
+
+## 2026-12-29 · Post-mortems, runs and saved café replies (B/C)
+
+Contract change: four new models and two read-only endpoints on learning. It needs B's approval.
+
+- **D58 · Post-mortems and runs.** `GET /postmortems/{sim_day}?learning=` answers `PostMortem`: the day's total regret
+  in both modes (`regret_on`, `regret_off`, as on the curve), how many batches were judged, which critic ran (`llm`,
+  `rules`, `none`; null with learning off), the 3 worst batches (`PostMortemBatch`: actual and best replayed revenue,
+  regret, best arm and the arm of the day's last shelf-price markdown, null if none) and the lessons that night
+  created or merged evidence into (`PostMortemLesson`, details from memory, null once memory no longer has the
+  lesson). Without `learning` it shows the run with learning on when that night is done, else learning off; a day with
+  no finished night answers 404. Everything comes from what learning already stored (`batch_regret`, `outcome`,
+  `nightly_run.summary`); no new table. `GET /runs` answers `list[LearningRun]`: per mode, the first and last day
+  with a curve point, the number of days, total and mean regret. Both are reachable through `web` like `/curve`.
+- **Café replies survive a restart.** The bus hands each `b2b.reply.received` to the B2B agent once; it kept the reply
+  only in memory, so a restart before the batch's next run lost the café's counter-offer and the next turn opened
+  from scratch. It now also writes the reply to Redis (`b2b:reply:<batch_id>`, kept 3 days) and reads it back after a
+  restart. No contract change.
+- **Revoking offers stays as D46 left it:** a shelf sale or another offer's sale leaves an offer open while units
+  remain; once a sale empties the batch, every open offer and deal for it is revoked. The plan's "revoke the other
+  offers on `sale.completed`" predates D46, which lets offers sell beside the shelf all day. Now covered by a unit test.
+- **One stock for every channel.** A's plan asks for an atomic lock per "pattern 2" batch so that offers on the last
+  units never oversell. Inventory already does this with one conditional `UPDATE` in `POST /sales` (a database lock,
+  not Redis), and the simulator caps each hour's offers and deals at the units left. No plan or spec defines
+  "pattern 1" or fixed per-channel stock slices, so nothing reserves a slice for one channel; a test now covers a
+  deal and two offers on one batch.
+
 ## 2026-12-29 · Shop, business portal and restocking (B; needs A's and C's agreement)
 
 No contract model changed. New service `storefront`; small additions to A's inventory (`/stock/popular`, `/restock`).
