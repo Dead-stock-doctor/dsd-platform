@@ -5,7 +5,7 @@
 Before each run the store starts again from day 1 (--reset-cmd, default A's scripts/seed.py --reset) and memory
 is cleared, so both runs replay the same days. Each day runs --day-cmd (default A's scripts/run_day.py, with
 --no-learning in the off run), then waits until learning's GET /curve has that day's value for the run.
-Writes results/curve.json and prints average regret on days 6-10, on vs off.
+Writes results/curve.json (--out) and prints average regret on days 6-10, on vs off.
 """
 import argparse
 import json
@@ -96,6 +96,7 @@ def main() -> None:
     ap.add_argument("--learning", default=os.getenv("EXPERIMENT_LEARNING_URL", "http://localhost:8006"))
     ap.add_argument("--memory", default=os.getenv("EXPERIMENT_MEMORY_URL", "http://localhost:8005"))
     ap.add_argument("--timeout", type=float, default=600, help="seconds to wait for each nightly job")
+    ap.add_argument("--out", default="results/curve.json", help="where to write the curve, relative to the repo root")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
 
@@ -105,7 +106,7 @@ def main() -> None:
         on = run(c, args, learning_on=True)
         curve = c.get(f"{args.learning}/curve").json()
 
-    out = ROOT / "results" / "curve.json"
+    out = ROOT / args.out
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"seed": args.seed, "days": args.days, "curve": curve}, indent=2) + "\n")
 

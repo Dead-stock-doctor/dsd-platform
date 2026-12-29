@@ -5,7 +5,7 @@
     uv run python scripts/seed.py --reset --reset-learning   # ... and what memory and learning have learned (ENV=dev)
 
 An empty store also stocks itself when inventory starts. --reset covers A's services, the orchestrator's runs, actions
-and offers (and its LangGraph checkpoints) and the event streams (D56): a new run never inherits an old run's offers.
+and offers (and its LangGraph checkpoints) and the event streams (D60): a new run never inherits an old run's offers.
 --reset-learning also empties memory (lessons, posteriors) and learning (regret, outcomes, nightly runs) through their
 dev-only POST /admin/reset.
 """
@@ -35,7 +35,7 @@ KEEP_ORCHESTRATOR = {"checkpoint_migrations"}
 
 async def clear_orchestrator(engine) -> list[str]:
     """Empty the orchestrator's runs, actions, offer sales and checkpoints. A leftover open offer made
-    offers_sent(batch_id, sim_day) refuse the next run's offers, and a leftover run id made a new run a repeat (D56)."""
+    offers_sent(batch_id, sim_day) refuse the next run's offers, and a leftover run id made a new run a repeat (D60)."""
     from sqlalchemy import text
     async with engine.begin() as conn:
         tables = [t for t in await conn.scalars(text(
