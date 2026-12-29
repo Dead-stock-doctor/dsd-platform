@@ -27,7 +27,9 @@ from A, B and C.
     and `level` (run_id stays in the JSON line: `| json | run_id="..."`); Grafana has both datasources and one
     dashboard (latency, requests, events, decisions by tier, runs, LLM calls and fallback share, regret per day,
     lessons, warnings and errors). Ports are on 127.0.0.1 only; Grafana viewers are anonymous, the admin password is
-    `GRAFANA_ADMIN_PASSWORD`. The stretch agents show as DOWN unless the stretch profile is up.
+    `GRAFANA_ADMIN_PASSWORD`. The stretch agents show as DOWN unless the stretch profile is up. **Risk:** `:ro` only
+    protects the socket file; anything that can talk to the Docker socket can control every container on the
+    machine, so Alloy runs only with this profile, on a trusted machine, and is not for a shared host.
   - *Evals.* `scripts/eval_agents.py` sends 10 fixed batches (`scripts/evals/batches.json`) to every agent,
     in-process through ASGI or over HTTP (`--http`), and checks properties code can verify: price at or above the
     floor, discount within max_cut and consistent with the price, bundle items in stock, cited lessons were given
