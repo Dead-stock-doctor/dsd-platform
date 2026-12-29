@@ -49,7 +49,8 @@ Every request carries the `X-User-*` headers from nginx. `/shop` is for customer
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/shop/catalogue` | – | products with today's price, units and top picks |
-| POST, GET | `/shop/orders` | `{id, lines: [{sku, units, price}]}` | the order (201); my orders |
+| POST | `/shop/add-on` | `{lines: [{sku, units}], prefer?}` | one low-price extra `{sku, name, category, price, usual_price, goes_with}`, or null |
+| POST, GET | `/shop/orders` | `{id, lines: [{sku, units, price}], add_on?: {sku, price}}` | the order (201); my orders |
 | GET | `/business/requirements` | – | kinds of business and the papers each may send |
 | POST, GET | `/business/profile` | multipart form with two files | the registration (201), or null |
 | GET | `/business/window` | – | `{slot, closes_at, next_slot, next_opens_at, is_demo}` |
