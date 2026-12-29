@@ -11,8 +11,8 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | POST | `/labels` | `LabelIn {batch_id, price}` | `Label` |
 | GET | `/labels` | – | `list[Label {batch_id, price, updated_at}]` |
 | POST | `/replay` | `ReplayRequest {sim_day, actions: [{batch_id, discount, from_hour?}]}` | `ReplayResponse {batches: [{batch_id, recovery}]}`; with `from_hour`, real sales before it and the discount from it on; offer and deal sales stay as they were (D46) |
-| GET | `/loyalty/segments` | – | `{segment: {size, response_rate, affinity: [category]}}` (D46) |
-| GET | `/partners` | – | `{partner_id: {name, buys: [category], max_qty}}` (D46) |
+| GET | `/loyalty/segments` | – | `LoyaltySegments` = `{segment: {size, response_rate, affinity: [category]}}` (D46, D51) |
+| GET | `/partners` | – | `Partners` = `{partner_id: {name, buys: [category], max_qty}}` (D46, D51) |
 
 ## inventory (A, :8002)
 | Method | Path | Request | Response |
