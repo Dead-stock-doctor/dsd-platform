@@ -90,7 +90,15 @@ services:
     image: dsd/web
     build: web
     ports: ["127.0.0.1:5173:5173"]
-    depends_on: [auth, inventory, simulator, memory, learning]
+    depends_on: [auth, inventory, simulator, memory, learning, storefront]
+
+  storefront:  # B - customer shop, business portal, KYC agent and negotiator
+    <<: *service
+    image: dsd/storefront
+    build:
+      context: .
+      dockerfile: services/storefront/Dockerfile
+    ports: ["127.0.0.1:8011:8011"]
 
   pricing_agent:  # C
     <<: *service

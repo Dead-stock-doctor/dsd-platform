@@ -13,7 +13,7 @@ regret, turns the worst cases into lessons and updates the bandit's posteriors â
 | Person | Role | Owns |
 |---|---|---|
 | A | Data and store | `libs/dsd_common/`, `services/simulator/`, `services/inventory/` (+ Watchdog), `docker-compose.yml`, `infra/`, `scripts/seed.py`, `scripts/run_day.py` |
-| B | Orchestration and web | `contracts/`, `services/orchestrator/`, `services/domain_mcp/`, `services/auth/`, `web/` |
+| B | Orchestration and web | `contracts/`, `services/orchestrator/`, `services/domain_mcp/`, `services/auth/`, `services/storefront/`, `web/` |
 | C | AI and learning | `services/pricing_agent/`, `services/bundle_agent/`, `services/memory/`, `services/learning/`, `services/loyalty_agent/`, `services/b2b_agent/`, `scripts/experiment.py` |
 
 Shared by agreement: `docs/spec/`, `README.md`, `.env.example`, `CLAUDE.md`, `.github/`. Details and reviewers:
@@ -26,7 +26,7 @@ contracts/          dsd-contracts: shared models (sim clock, events, a2a, api) +
 libs/dsd_common/    dsd-common: Redis Streams bus, db, logging                                       (A)
 services/           one FastAPI service per folder, see the port table in docs/spec/00-overview.md
   simulator :8004 (A)   inventory :8002 + watchdog (A)   orchestrator :8010 (B)   domain_mcp :8101 (B)
-  auth :8001 (B, stretch)   pricing_agent :8201   bundle_agent :8202   memory :8005   learning :8006 (C)
+  auth :8001 (B, stretch)   storefront :8011 (B)   pricing_agent :8201   bundle_agent :8202   memory :8005   learning :8006 (C)
   loyalty_agent :8203   b2b_agent :8204 (C, stretch)
 web/                React + Vite + TypeScript manager dashboard                                      (B)
 scripts/            seed.py, run_day.py (A) Â· experiment.py (C)

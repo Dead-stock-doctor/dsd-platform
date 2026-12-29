@@ -2,6 +2,25 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-29 · Shop, business portal and restocking (B; needs A's and C's agreement)
+
+No contract model changed. New service `storefront`; small additions to A's inventory (`/stock/popular`, `/restock`).
+
+- **D53 · A restock is a new batch** at the original price, with an `Idempotency-Key`. One that arrives after midday is dated
+  from the next morning. The Watchdog leaves batches that arrived after opening, or were empty at opening, out of
+  `day.closed`: the simulator cannot replay them, and one unknown batch would stop the whole learning night.
+- **D52 · Web orders are real sales.** They take stock through `POST /sales` like any other, so they add noise to learning
+  experiments: do not place web orders or restock during one. The orchestrator does not credit them to a café deal.
+  Orders are collected and paid at the counter; no payment details or addresses are kept.
+- **D51 · Code decides every negotiated price.** The model only words the reply, never learns the limit, and is replaced by
+  fixed words if it names another price. Four offers, one bargain per product a night, at most `MAX_DEAL_CUT` off, and
+  never below cost unless the batch is within `BELOW_COST_WITHIN_HOURS` of expiry.
+- **D50 · KYC: the agent advises, a manager decides.** Documents are read on our own server and never sent to a model. Only the
+  last four characters of a PAN or Aadhaar number are stored, and the identity document is deleted once decided. The checks
+  cover format, check digits, and whether papers and form agree; no government register is asked.
+- **D49 · Business windows follow the real clock** (5 to 6 and 22 to 23 in `STORE_TIMEZONE`), an exception to the simulated
+  clock: that one jumps from 22:00 to 8:00, so neither window would exist on it. A manager can open one by hand for an hour.
+
 ## 2026-12-28 · Shoppers order like real online shoppers (A)
 
 No contract change. Results from before this change cannot be compared with later ones: reset the store and run the
