@@ -65,6 +65,8 @@ async def clear_events() -> None:
             while pending := await r.xpending_range(stream, group["name"], min="-", max="+", count=500):
                 await r.xack(stream, group["name"], *(p["message_id"] for p in pending))
         await r.xtrim(stream, maxlen=0, approximate=False)
+    async for key in r.scan_iter("b2b:reply:*"):  # café replies from the last run (D58); batch ids repeat
+        await r.delete(key)
 
 
 async def main() -> None:
