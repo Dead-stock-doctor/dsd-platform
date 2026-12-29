@@ -112,3 +112,5 @@ are in `AgentTask.batch`, so a kit takes that item from `batch` and the rest fro
 | GET | `/curve` | – | `list[CurvePoint {sim_day, regret_on?, regret_off?}]` |
 | POST | `/mode` | `ModeIn {learning}` | `ModeIn` |
 | POST | `/nightly/{sim_day}` | – | `NightlyResult {sim_day, status: done\|skipped}` |
+| GET | `/postmortems/{sim_day}?learning=` | – | `PostMortem {sim_day, learning_on, regret_on?, regret_off?, batches, critic?, worst_batches, lessons}` (D58) |
+| GET | `/runs` | – | `list[LearningRun {learning_on, first_day, last_day, days, total_regret, mean_regret}]` (D58) |
