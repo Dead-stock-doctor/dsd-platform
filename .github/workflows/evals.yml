@@ -1,0 +1,30 @@
+name: evals
+
+# D61: the agent eval harness on a fixed set of 10 batches. In CI the models are off (no Azure secrets), so every
+# LLM agent answers with its fallback; the properties (floor, stock, lessons, B2B price) must still hold.
+# Known issues are reported as XFAIL; see scripts/eval_agents.py. Locally: --mode real uses the models and sends
+# Langfuse scores.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  eval-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install workspace
+        run: uv sync --all-packages --frozen
+      - name: Eval agents (fallbacks)
+        run: uv run --all-packages python scripts/eval_agents.py --mode fallback --out eval-results.json
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval-results.json

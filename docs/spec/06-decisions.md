@@ -2,6 +2,44 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-29 · Metrics, an observability profile and agent evals (track 5, for A, B and C)
+
+No contract change: `/metrics` is operational, like `/health`, and is not in `api.py`. Shared files change
+(`docker-compose.yml`, `.env.example`, `Makefile`, a new `.github/workflows/evals.yml`), so it needs a thumbs-up
+from A, B and C.
+
+- **D61 · Every service serves Prometheus metrics, Grafana shows them, and an eval harness checks the agents.**
+  - *Metrics.* `dsd_common.metrics.instrument(app)` adds request metrics (prometheus-fastapi-instrumentator:
+    `http_requests_total`, `http_request_duration_seconds` by handler) and `GET /metrics` to every FastAPI service;
+    domain_mcp (Starlette) gets the same through a plain route, and the watchdog worker serves `/metrics` on
+    `METRICS_PORT` (9102 in compose, network only). Business metrics, all named `dsd_*` with small fixed label sets
+    (never ids): `dsd_orchestrator_runs_total{outcome}`, `dsd_proposals_total{tier,action}` (tier auto, manager or
+    hold), `dsd_llm_calls_total{component,outcome}` (bundle, loyalty and b2b agents, learning's critic, learning's
+    and memory's embeddings; outcome ok, fallback, unconfigured or error), `dsd_events_published_total{type}` and
+    `dsd_events_consumed_total{type}` (both buses: dsd_common's and the orchestrator's; learning's consumer too),
+    `dsd_lessons{status}` and `dsd_regret_per_day{sim_day,learning}`. The last two are gauges that memory and
+    learning refresh from their tables on each scrape, so they are right after a restart and cost one small query
+    every 10 s. Regret per day is a gauge, not a JSON datasource: one datasource for every panel, and Grafana needs
+    no plugin.
+  - *Profile `observability`* (`docker compose --profile observability up -d`, config in `infra/observability/`):
+    Prometheus scrapes every service every 10 s; Grafana Alloy (Promtail's successor) reads this compose project's
+    container logs from the Docker socket (read-only) and pushes them to Loki with labels `service`, `container`
+    and `level` (run_id stays in the JSON line: `| json | run_id="..."`); Grafana has both datasources and one
+    dashboard (latency, requests, events, decisions by tier, runs, LLM calls and fallback share, regret per day,
+    lessons, warnings and errors). Ports are on 127.0.0.1 only; Grafana viewers are anonymous, the admin password is
+    `GRAFANA_ADMIN_PASSWORD`. The stretch agents show as DOWN unless the stretch profile is up. **Risk:** `:ro` only
+    protects the socket file; anything that can talk to the Docker socket can control every container on the
+    machine, so Alloy runs only with this profile, on a trusted machine, and is not for a shared host.
+  - *Evals.* `scripts/eval_agents.py` sends 10 fixed batches (`scripts/evals/batches.json`) to every agent,
+    in-process through ASGI or over HTTP (`--http`), and checks properties code can verify: price at or above the
+    floor, discount within max_cut and consistent with the price, bundle items in stock, cited lessons were given
+    and are not retired, a pinned lesson whose arm is not allowed is never cited, a pinned lesson whose arm is
+    allowed is cited, and every rupee amount in a B2B message equals the deal's price. CI (`evals.yml`) runs it
+    with fallbacks only; `--mode real` uses the models from `.env` and sends one Langfuse score per check, plus a
+    pass rate per property, on one trace. Two properties are reported as XFAIL rather than hidden: the B2B message
+    price (fixed by the B2B message change, not yet on main) and the pinned lesson whose arm is allowed (a pinned
+    lesson only nudges the bandit like an active one; whether pinned should force the arm is C's decision).
+
 ## 2026-12-29 · Context service: real weather, events and paydays (A)
 
 Contract change: a new public API and two models (`ContextRecord`, `ContextRefresh`); `DayContext` is unchanged. It
