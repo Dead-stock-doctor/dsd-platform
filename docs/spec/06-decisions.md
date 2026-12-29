@@ -2,15 +2,6 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
-## 2026-12-29 · A low-price extra in the basket (B)
-
-No contract change.
-
-- **D63 · Code picks and prices one extra per order.** It must suit a product in the basket (a fixed list of pairs), be
-  within `ADD_ON_WITHIN_HOURS` of its date, and cost no more than the rest of the basket. It is `ADD_ON_DISCOUNT` off
-  today's price, but never below cost, or below the floor in the last `BELOW_COST_WITHIN_HOURS`. It is one unit, never added
-  by itself, and the order checks it again. The sale is on channel `shelf` like other web orders (D56).
-
 ## 2026-12-29 · Shop, business portal and restocking (B; needs A's and C's agreement)
 
 No contract model changed. New service `storefront`; small additions to A's inventory (`/stock/popular`, `/restock`).
@@ -29,6 +20,10 @@ No contract model changed. New service `storefront`; small additions to A's inve
   cover format, check digits, and whether papers and form agree; no government register is asked.
 - **D53 · Business windows follow the real clock** (5 to 6 and 22 to 23 in `STORE_TIMEZONE`), an exception to the simulated
   clock: that one jumps from 22:00 to 8:00, so neither window would exist on it. A manager can open one by hand for an hour.
+- **D63 · Code picks and prices one extra per order.** It must suit a product in the basket (a fixed list of pairs), be
+  within `ADD_ON_WITHIN_HOURS` of its date, and cost no more than the rest of the basket. It is `ADD_ON_DISCOUNT` off
+  today's price, but never below cost, or below the floor in the last `BELOW_COST_WITHIN_HOURS`. It is one unit, never added
+  by itself, and the order checks it again. The sale is on channel `shelf` like other web orders (D56).
 
 ## 2026-12-28 · Shoppers order like real online shoppers (A)
 
