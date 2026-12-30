@@ -5,7 +5,8 @@
     uv run python scripts/seed.py --reset --reset-learning   # ... and what memory and learning have learned (ENV=dev)
 
 An empty store also stocks itself when inventory starts. --reset covers A's services, the orchestrator's runs, actions
-and offers (and its LangGraph checkpoints) and the event streams (D60): a new run never inherits an old run's offers.
+and offers (and its LangGraph checkpoints), the storefront's orders, bargains and demo window, and the event streams
+(D60): a new run never inherits an old run's offers or orders. Registered businesses stay unless --reset-businesses.
 --reset-learning also empties memory (lessons, posteriors) and learning (regret, outcomes, nightly runs) through their
 dev-only POST /admin/reset.
 """
@@ -31,6 +32,23 @@ async def clear_simulator(engine) -> None:
 
 # LangGraph's migration table says which checkpoint tables exist; emptying it would replay migrations on restart.
 KEEP_ORCHESTRATOR = {"checkpoint_migrations"}
+
+
+# Registered businesses and their KYC documents are accounts, not a run's data: kept unless --reset-businesses.
+KEEP_STOREFRONT = {"business", "document"}
+
+
+async def clear_storefront(engine, businesses: bool = False) -> list[str]:
+    """Empty the storefront's orders, order lines, bargains and demo window. A leftover order pointed at batches the
+    new run does not have, and a leftover deal let a café take the old run's price."""
+    from sqlalchemy import text
+    async with engine.begin() as conn:
+        tables = [t for t in await conn.scalars(text(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'storefront' ORDER BY tablename"))
+            if businesses or t not in KEEP_STOREFRONT]
+        if tables:
+            await conn.execute(text("TRUNCATE " + ", ".join(f'storefront."{t}"' for t in tables)))
+    return tables
 
 
 async def clear_orchestrator(engine) -> list[str]:
@@ -74,10 +92,14 @@ async def main() -> None:
     p.add_argument("--reset", action="store_true", help="erase the current store and the event streams first")
     p.add_argument("--reset-learning", action="store_true",
                    help="with --reset: also clear memory's lessons and posteriors and learning's regret (ENV=dev)")
+    p.add_argument("--reset-businesses", action="store_true",
+                   help="with --reset, also erase registered businesses and their KYC documents")
     p.add_argument("--days", type=int, default=30, help="days of deliveries (default 30)")
     p.add_argument("--seed", type=int, help="seed for the quantities delivered (default SIM_SEED)")
     args = p.parse_args()
 
+    if args.reset_businesses and not args.reset:
+        p.error("--reset-businesses needs --reset")
     if args.reset_learning and not args.reset:
         p.error("--reset-learning needs --reset")
     hostenv.load(ROOT)
@@ -102,6 +124,7 @@ async def main() -> None:
         await clear_simulator(store.engine)
         if args.reset:
             await clear_orchestrator(store.engine)
+            await clear_storefront(store.engine, businesses=args.reset_businesses)
         if args.reset_learning:
             reset_learning(os.environ["MEMORY_URL"], os.environ["LEARNING_URL"])
         await clock.reset()

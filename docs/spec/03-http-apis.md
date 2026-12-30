@@ -32,7 +32,7 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | POST | `/sales` | `SaleIn {batch_id, units, price, channel, sim_day, sim_hour}` | `Ack` (201) |
 | GET | `/proposals?status=pending\|approved\|overridden\|auto` | – | `list[ProposalView]` |
 | POST | `/proposals` | `ProposalCreate` (every decision; `status="auto"` updates `batch.price` at once) | `ProposalView` (201) |
-| POST | `/proposals/{id}/approve` | `ApproveIn {price?}` + header `X-User-Email` | `ProposalView` |
+| POST | `/proposals/{id}/approve` | `ApproveIn {price?, confirm?}` + header `X-User-Email` | `ProposalView`; an override below `floor_price` is **400**, below `unit_cost` without `confirm` is **428** (D64) |
 
 `ProposalView` = `ProposalCreate` + `sku, current_price, list_price, floor_price, status, created_at`.
 
@@ -93,6 +93,8 @@ Every request carries the `X-User-*` headers from nginx. `/shop` is for customer
 
 `AgentTask.stock` lists every SKU except the at-risk one, including those with 0 units. The at-risk item and its units
 are in `AgentTask.batch`, so a kit takes that item from `batch` and the rest from `stock`.
+
+b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether café text is screened (D64).
 
 ## memory (C, :8005)
 | Method | Path | Request | Response |
