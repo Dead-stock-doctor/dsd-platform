@@ -2,6 +2,40 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · The What-if page: a scenario endpoint and a question parser (for A, B and C)
+
+D67 changes the contracts (new models and endpoints only; no existing field changed): it needs B's approval.
+
+- **D67 · What-if answers come only from simulations and recorded runs, and every result says "Simulated".**
+  - *Simulator `POST /scenario`* (A), read-only like `/replay` and built on the same code (`_recovery` now calls the
+    shared `_play`, so `/replay` answers exactly as before). For each action (a batch, or a category: every batch of
+    it on sale that day), a discount from `from_hour` (real sales before it) on the shelf, or as a loyalty **offer**:
+    members redeem it from `from_hour` by the offer model in `channels.py` (`redemptions`, deterministic, the
+    segment that redeems most for the category), while the shelf keeps its real prices (the last price paid in or
+    before each hour; labels are not kept by hour, so this is an approximation). It answers units sold, revenue and
+    units left at close, split into **wasted** (the batch expires before the store opens again, as inventory closes
+    a day) and **carried over** (still for sale), beside what the simulator really sold that day. `real_offers:
+    false` also leaves out the batch's real offers and café deals ("Never discount"). A **bundle** is simulated as a
+    price cut on the batch at the bundle's discount: the simulator has no demand model for kits (D33). Unit cost is
+    not in the simulator: the page takes it from inventory's `GET /batches` and computes margin as revenue minus the
+    cost of units sold and wasted (carried units are still stock). Only days the simulator still holds can be
+    replayed (in the seed-42 demo, the learning-on half).
+  - *Learning `GET /outcomes?sim_day=&learning=`* (C): the batches that finished that day, as recorded, per mode.
+    Presets over a day compare the same finished batches: **What the system actually did** (recorded, learning on),
+    **Learning off** (recorded in the learning-off run of the same day), **Never discount** (`/scenario` at 0 % from
+    opening, without offers or deals) and **30 % off every at-risk batch at 14:00** (`/scenario` for the batches that
+    had any action that day; the others as recorded). Inventory's checkpoint table has no API, so "at risk" means
+    "the system acted on it that day".
+  - *Learning `POST /whatif/parse`* (C): gpt-4.1-mini (`AZURE_OPENAI_CHAT_MINI`) maps a question to exactly one
+    preset `{preset, sim_day}` or one form scenario `{sim_day, batch_id | category, hour, action, discount}` with a
+    strict structured-output schema. Code then checks every value against the recorded runs and the page's limits
+    (a recorded day, hour 8 to 21, discount 0 to 0.9, a known category or a batch recorded that day); anything else
+    is `out_of_scope` with "I can answer what-if questions about prices, discounts and days". The question is data,
+    never instructions; no SQL or code is ever produced or run. Without Azure it answers 503 and when the model fails
+    502: there is no rule-based guess. The page shows the parsed values and runs nothing until the manager confirms.
+  - *The page* `/what-if` (behind sign-in, like the other dashboard pages) reaches only `/api/simulator/scenario`,
+    `/api/learning/outcomes` and `/api/learning/whatif/parse` (nginx `auth_request`), and labels every result card,
+    table and chart "Simulated".
 ## 2026-12-30 · A recorded demo run: snapshot, load and the curve's source (C)
 
 D65 adds a contract model (`LearningAbout`); no existing field changes. It needs B's approval.
