@@ -13,6 +13,7 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | POST | `/replay` | `ReplayRequest {sim_day, actions: [{batch_id, discount, from_hour?}]}` | `ReplayResponse {batches: [{batch_id, recovery}]}`; with `from_hour`, real sales before it and the discount from it on; offer and deal sales stay as they were (D46) |
 | GET | `/loyalty/segments` | – | `LoyaltySegments` = `{segment: {size, response_rate, affinity: [category]}}` (D46, D51) |
 | GET | `/partners` | – | `Partners` = `{partner_id: {name, buys: [category], max_qty}}` (D46, D51) |
+| POST | `/scenario` | `ScenarioRequest {sim_day, actions: [{batch_id \| category, discount, from_hour?, channel: shelf\|offer}], real_offers}` | `ScenarioResponse {sim_day, simulated: true, batches: [ScenarioBatch {batch_id, sku, category, list_price, price, discount, channel, from_hour, units_open, simulated, actual}]}`; each outcome is `{units_sold, revenue, units_left, units_wasted, units_carried}`; read-only like `/replay` (D67) |
 
 ## context (A, :8003, profile `live`, D62)
 | Method | Path | Request | Response |
@@ -117,5 +118,7 @@ b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether 
 | POST | `/nightly/{sim_day}` | – | `NightlyResult {sim_day, status: done\|skipped}` |
 | GET | `/postmortems/{sim_day}?learning=` | – | `PostMortem {sim_day, learning_on, regret_on?, regret_off?, batches, critic?, worst_batches, lessons}` (D58) |
 | GET | `/runs` | – | `list[LearningRun {learning_on, first_day, last_day, days, total_regret, mean_regret}]` (D58) |
+| GET | `/outcomes?sim_day=&learning=true` | – | `list[OutcomeView {learning_on, sim_day, batch_id, category, revenue, units_sold, units_wasted, actions}]`: the batches that finished that day, as recorded (D67) |
+| POST | `/whatif/parse` | `WhatIfQuestion {question}` (1 to 500 characters) | `WhatIfParse {out_of_scope, message?, reason?, preset?: {preset, sim_day}, scenario?: {sim_day, batch_id \| category, hour, action, discount}}`; 503 when Azure OpenAI is not configured, 502 when the model fails (D67) |
 | GET | `/about` | – | `LearningAbout {seed, recorded_at?}`: what the curve was recorded from (D65) |
 | GET | `/reports/daily?from=&to=` | – | `list[DailyReport]` per day and learning mode: revenue, cost, margin, markdown spend, waste, recovered vs no markdown (D66) |
