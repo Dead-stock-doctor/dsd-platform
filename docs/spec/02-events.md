@@ -23,7 +23,7 @@ end in an hour (`day-3:<batch>:shelf:10` hour of the day, `day-3:<batch>:offer:<
 | `sale.completed` | inventory (A) | orchestrator (B) | `batch_id, units, price, channel` (shelf/bundle/offer/b2b) |
 | `b2b.reply.received` | simulator cafés (A, stretch) | b2b_agent (C, stretch); orchestrator (B, stretch) | `thread_id, batch_id, text, verdict="clean"` |
 | `day.closed` | Watchdog (A) | learning (C) | `store_id, sim_day` |
-| `outcome.recorded` | inventory (A) | learning (C) | `batch_id, sim_day, revenue, units_sold, units_wasted, actions: [ActionRecord]` |
+| `outcome.recorded` | inventory (A) | learning (C) | `batch_id, sim_day, revenue, units_sold, units_wasted, actions: [ActionRecord], total_revenue?, total_units_sold?` (revenue/units_sold: the last day; total_*: the batch's whole life, D68) |
 
 `ActionRecord`: `proposal_id, run_id, agent, action, tier (auto|manager), discount, price, lesson_ids,
 approved_by, category, sim_hour, hours_to_expiry` — `category` and `hours_to_expiry` let learning rebuild the

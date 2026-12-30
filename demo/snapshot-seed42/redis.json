@@ -1,27 +1,19 @@
 {
- "b2b:reply:B-BANANA-001": {
-  "type": "string",
-  "value": "{\"batch_id\":\"B-BANANA-001\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 35.00 a unit is more than we can pay. We would take 34 units at Rs 28 each, delivered today.\"}"
- },
- "b2b:reply:B-BERRIES-009": {
-  "type": "string",
-  "value": "{\"batch_id\":\"B-BERRIES-009\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 117.00 a unit is more than we can pay. We would take 8 units at Rs 111 each, delivered today.\"}"
- },
- "b2b:reply:B-BREAD-002": {
-  "type": "string",
-  "value": "{\"batch_id\":\"B-BREAD-002\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 36.00 a unit is more than we can pay. We would take 33 units at Rs 25 each, delivered today.\"}"
- },
  "b2b:reply:B-BREAD-003": {
   "type": "string",
-  "value": "{\"batch_id\":\"B-BREAD-003\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 31.50 a unit is more than we can pay. We would take 33 units at Rs 26 each, delivered today.\"}"
+  "value": "{\"batch_id\":\"B-BREAD-003\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 27.00 a unit is more than we can pay. We would take 18 units at Rs 26 each, delivered today.\"}"
  },
  "b2b:reply:B-BREAD-004": {
   "type": "string",
-  "value": "{\"batch_id\":\"B-BREAD-004\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 31.50 a unit is more than we can pay. We would take 28 units at Rs 31 each, delivered today.\"}"
+  "value": "{\"batch_id\":\"B-BREAD-004\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 33.75 a unit is more than we can pay. We would take 32 units at Rs 31 each, delivered today.\"}"
  },
  "b2b:reply:B-BREAD-006": {
   "type": "string",
-  "value": "{\"batch_id\":\"B-BREAD-006\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 29.25 a unit is more than we can pay. We would take 24 units at Rs 29 each, delivered today.\"}"
+  "value": "{\"batch_id\":\"B-BREAD-006\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 29.25 a unit is more than we can pay. We would take 27 units at Rs 29 each, delivered today.\"}"
+ },
+ "b2b:reply:B-BREAD-009": {
+  "type": "string",
+  "value": "{\"batch_id\":\"B-BREAD-009\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 36.00 a unit is more than we can pay. We would take 27 units at Rs 24 each, delivered today.\"}"
  },
  "b2b:reply:B-BREAD-010": {
   "type": "string",
@@ -29,7 +21,11 @@
  },
  "b2b:reply:B-BUN-009": {
   "type": "string",
-  "value": "{\"batch_id\":\"B-BUN-009\",\"cafe_id\":\"cafe_brewhouse\",\"text\":\"Brewhouse Caf\u00e9 here. Rs 28.00 a unit is more than we can pay. We would take 26 units at Rs 21 each, delivered today.\"}"
+  "value": "{\"batch_id\":\"B-BUN-009\",\"cafe_id\":\"canteen_techpark\",\"text\":\"Tech Park Canteen here. Rs 28.00 a unit is more than we can pay. We would take 26 units at Rs 23 each, delivered today.\"}"
+ },
+ "b2b:reply:B-CURD-007": {
+  "type": "string",
+  "value": "{\"batch_id\":\"B-CURD-007\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 35.00 a unit is more than we can pay. We would take 17 units at Rs 31 each, delivered today.\"}"
  },
  "b2b:reply:B-MILK-001": {
   "type": "string",
@@ -37,7 +33,7 @@
  },
  "b2b:reply:B-MILK-002": {
   "type": "string",
-  "value": "{\"batch_id\":\"B-MILK-002\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 36.00 a unit is more than we can pay. We would take 20 units at Rs 33 each, delivered today.\"}"
+  "value": "{\"batch_id\":\"B-MILK-002\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 39.00 a unit is more than we can pay. We would take 29 units at Rs 33 each, delivered today.\"}"
  },
  "b2b:reply:B-MILK-003": {
   "type": "string",
@@ -65,15 +61,11 @@
  },
  "b2b:reply:B-MILK-010": {
   "type": "string",
-  "value": "{\"batch_id\":\"B-MILK-010\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 39.00 a unit is more than we can pay. We would take 32 units at Rs 37 each, delivered today.\"}"
+  "value": "{\"batch_id\":\"B-MILK-010\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 39.00 a unit is more than we can pay. We would take 10 units at Rs 37 each, delivered today.\"}"
  },
  "b2b:reply:B-PANEER-005": {
   "type": "string",
   "value": "{\"batch_id\":\"B-PANEER-005\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 66.50 a unit is more than we can pay. We would take 20 units at Rs 59 each, delivered today.\"}"
- },
- "b2b:reply:B-SALAD-002": {
-  "type": "string",
-  "value": "{\"batch_id\":\"B-SALAD-002\",\"cafe_id\":\"kitchen_annapurna\",\"text\":\"Annapurna Cloud Kitchen here. Rs 54.00 a unit is more than we can pay. We would take 18 units at Rs 50 each, delivered today.\"}"
  },
  "b2b:reply:B-TOMATO-001": {
   "type": "string",

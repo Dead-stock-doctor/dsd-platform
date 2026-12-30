@@ -45,8 +45,12 @@ async def tables(conn) -> list[tuple[str, str]]:
 
 
 async def save(conn, redis, out: Path, seed: int) -> dict:
-    if out.exists():
-        shutil.rmtree(out)
+    # Replace what an earlier save wrote; keep anything else in the folder (its README).
+    for old in ("db", "results"):
+        if (out / old).exists():
+            shutil.rmtree(out / old)
+    for old in ("manifest.json", "redis.json"):
+        (out / old).unlink(missing_ok=True)
     (out / "db").mkdir(parents=True)
     counts: dict[str, int] = {}
     for schema, table in await tables(conn):

@@ -2,6 +2,25 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · Whole-life sales on outcomes, so the Business page's money is complete (for A, B and C)
+
+D68 adds optional fields to `OutcomeRecorded` and `DailyReport`; no existing field changes meaning. It needs B's
+approval.
+
+- **D68 · An outcome also carries the batch's sales over its whole life; money reports use them.**
+  `outcome.recorded`'s `revenue` and `units_sold` are the sales of the day the batch finished (D32), which is what the
+  nightly replay compares, so they stay as they are. A batch that sells over several days lost its earlier days in
+  the Business page (D66): on the recorded seed-42 run, learning-on outcomes said Rs 73,600 from 1,360 units where the
+  same batches sold Rs 157,010 from 2,479. inventory now adds `total_revenue` and `total_units_sold` (every sale of the
+  batch, all channels and days), stored in inventory's and learning's outcome tables (inventory adds the columns at
+  start-up, learning by migration 0002). `/reports/daily` computes revenue, cost of goods, gross margin, markdown
+  spend and units sold from them; recovered revenue still compares the last day with its replay, since both cover that
+  day only. Waste was already complete. A row recorded before D68 has no totals: its day counts the last day only and
+  answers `full_sales: false`, and the page says so. The page's totals now cover only the days both runs have, so an
+  extra live day with learning on (day 11 after the recorded ten) is not added to one side only. The page also shows margin after waste (gross margin minus
+  waste value: revenue minus the cost of every unit that finished), worked out in the page from those two fields. The seed-42 snapshot
+  was re-recorded after this change.
+
 ## 2026-12-30 · Business page: daily money and who approved what (for A, B and C)
 
 D66 adds contract models (`DailyReport`, `ApprovalRow`) and an inventory column; no existing field changes. It needs

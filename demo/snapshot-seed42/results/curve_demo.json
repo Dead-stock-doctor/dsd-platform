@@ -4,53 +4,53 @@
   "curve": [
     {
       "sim_day": 1,
-      "regret_on": 474.5,
-      "regret_off": 127.0
+      "regret_on": 231.5,
+      "regret_off": 483.5
     },
     {
       "sim_day": 2,
-      "regret_on": 566.5,
-      "regret_off": 827.5
+      "regret_on": 550.0,
+      "regret_off": 751.0
     },
     {
       "sim_day": 3,
-      "regret_on": 103.0,
-      "regret_off": 170.5
+      "regret_on": 195.0,
+      "regret_off": 161.5
     },
     {
       "sim_day": 4,
-      "regret_on": 908.0,
-      "regret_off": 840.5
+      "regret_on": 388.5,
+      "regret_off": 901.5
     },
     {
       "sim_day": 5,
-      "regret_on": 444.0,
-      "regret_off": 589.5
+      "regret_on": 594.0,
+      "regret_off": 651.0
     },
     {
       "sim_day": 6,
-      "regret_on": 585.0,
-      "regret_off": 501.5
+      "regret_on": 243.0,
+      "regret_off": 785.5
     },
     {
       "sim_day": 7,
-      "regret_on": -14.5,
+      "regret_on": -27.0,
       "regret_off": 313.5
     },
     {
       "sim_day": 8,
-      "regret_on": 430.5,
-      "regret_off": 243.25
+      "regret_on": 620.0,
+      "regret_off": 261.0
     },
     {
       "sim_day": 9,
-      "regret_on": 203.0,
-      "regret_off": 413.5
+      "regret_on": 172.0,
+      "regret_off": 340.5
     },
     {
       "sim_day": 10,
-      "regret_on": 302.0,
-      "regret_off": 408.0
+      "regret_on": 226.0,
+      "regret_off": 624.5
     }
   ]
 }
