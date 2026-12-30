@@ -96,7 +96,10 @@ Every request carries the `X-User-*` headers from nginx. `/shop` is for customer
 `AgentTask.stock` lists every SKU except the at-risk one, including those with 0 units. The at-risk item and its units
 are in `AgentTask.batch`, so a kit takes that item from `batch` and the rest from `stock`.
 
-b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether café text is screened (D64).
+b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether café text is screened (D64), and
+`POST /bargain/turn` (internal, for storefront) `{sku, name, category, packs, packs_left, pack_size, opening_price, asking,
+offer, round, hours_left, buyer_text, history}` → `{give_way, angle, reason, decided_by, screened, lessons_used}`: how far
+the store gives way on a business's offer (D69). No store limit is sent.
 
 ## memory (C, :8005)
 | Method | Path | Request | Response |
