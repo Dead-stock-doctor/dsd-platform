@@ -2,6 +2,23 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · The B2B agent bargains with businesses on the portal (C, storefront change)
+
+No contract change: the request and answer are b2b_agent's own models, and storefront keeps a small client for them.
+
+- **D69 · On the business portal, the B2B agent decides how far the store gives way; code still decides the price.**
+  When a business makes an offer in the Bargain dialog, storefront asks b2b_agent's `POST /bargain/turn`. It sends the
+  product, category, packs wanted and left, hours to expiry, the opening and current pack price, the offer, the round
+  and the conversation, never the store's limit (D55 stands). The agent (gpt-4.1-mini, structured output, with active
+  and pinned lessons for the category from memory) answers `give_way`, the share of the room between the opening price
+  and the limit the store should have given after this offer, and one sentence of argument with no numbers. Code keeps
+  the share within 0.3 of the old fixed schedule (0.4, 0.7, 0.9, 1.0) and drops an argument that holds a number;
+  storefront turns the share into a price that never goes below the limit or above the price it last asked, keeps the
+  four offers, and the wording model still names only the decided price. The buyer's text goes through Prompt Shields
+  in b2b_agent first; flagged text reaches neither model. When the agent is off (it runs in the stretch profile),
+  slow (8 s) or answers badly, the fixed schedule answers as before, so bargaining never stops. Set `B2B_AGENT_URL`
+  empty to turn the agent off. Step 2, the agent offering at-risk stock to registered businesses, is not built.
+
 ## 2026-12-30 · Whole-life sales on outcomes, so the Business page's money is complete (for A, B and C)
 
 D68 adds optional fields to `OutcomeRecorded` and `DailyReport`; no existing field changes meaning. It needs B's
