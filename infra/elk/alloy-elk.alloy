@@ -1,0 +1,55 @@
+// ELK add-on (D71): a second Alloy that sends this compose project's container logs to Logstash as OTLP JSON.
+// Kept apart from alloy.alloy (Loki, D61), so the Loki path is untouched and ELK runs only with --profile elk.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=" + sys.env("COMPOSE_PROJECT")]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = []
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  forward_to    = [otelcol.receiver.loki.logs.receiver]
+}
+
+otelcol.receiver.loki "logs" {
+  output {
+    logs = [otelcol.processor.batch.logs.input]
+  }
+}
+
+otelcol.processor.batch "logs" {
+  timeout             = "2s"
+  send_batch_size     = 200
+  send_batch_max_size = 200
+  output {
+    logs = [otelcol.exporter.otlphttp.logstash.input]
+  }
+}
+
+otelcol.exporter.otlphttp "logstash" {
+  encoding = "json"
+  client {
+    endpoint    = "http://logstash:8080"
+    compression = "none"
+    tls {
+      insecure = true
+    }
+  }
+}

@@ -221,7 +221,73 @@ services:
     depends_on: [prometheus, loki]
     profiles: [observability]
 
+  # --- profile "elk" (D71): docker compose --profile elk up -d - logs in Elasticsearch, searched in Kibana -------------
+  # Optional and apart from Loki: a second Alloy sends container logs to Logstash, which writes them to Elasticsearch.
+  # Local only: bound to 127.0.0.1 with Elasticsearch security off. About 2.5 GB of memory.
+  elasticsearch:  # http://localhost:9200
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELK_VERSION:-9.5.8}
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.ml.enabled: "false"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    volumes: [esdata:/usr/share/elasticsearch/data]
+    ports: ["127.0.0.1:${ELASTICSEARCH_HOST_PORT:-9200}:9200"]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s"]
+      interval: 10s
+      retries: 30
+    profiles: [elk]
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:${ELK_VERSION:-9.5.8}
+    environment:
+      LS_JAVA_OPTS: "-Xms512m -Xmx512m"
+      PIPELINE_BATCH_SIZE: "50"
+      xpack.monitoring.enabled: "false"
+      PIPELINE_ECS_COMPATIBILITY: disabled
+    volumes:
+      - ./infra/elk/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    mem_limit: 1g
+    restart: unless-stopped
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    profiles: [elk]
+
+  kibana:  # http://localhost:5601
+    image: docker.elastic.co/kibana/kibana:${ELK_VERSION:-9.5.8}
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      TELEMETRY_OPTIN: "false"
+    ports: ["127.0.0.1:${KIBANA_HOST_PORT:-5601}:5601"]
+    mem_limit: 1536m
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    profiles: [elk]
+
+  elk_setup:  # one-shot: index template, Kibana data view and saved searches
+    image: docker.elastic.co/kibana/kibana:${ELK_VERSION:-9.5.8}
+    entrypoint: ["sh", "/elk/setup.sh"]
+    volumes: [./infra/elk:/elk:ro]
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+    restart: "no"
+    profiles: [elk]
+
+  alloy_elk:  # ships this project's container logs to Logstash (needs the Docker socket, read-only)
+    image: grafana/alloy:v1.5.1
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data",
+              "/etc/alloy/config.alloy"]
+    environment: {COMPOSE_PROJECT: "${COMPOSE_PROJECT_NAME:-dead-stock-doctor}"}
+    volumes:
+      - ./infra/elk/alloy-elk.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [logstash]
+    profiles: [elk]
+
 volumes:
   pgdata:
   promdata:
   lokidata:
+  esdata:

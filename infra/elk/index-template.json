@@ -1,0 +1,24 @@
+{
+  "index_patterns": ["dsd-logs-*"],
+  "priority": 200,
+  "template": {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "5s"},
+    "mappings": {
+      "dynamic_templates": [
+        {"strings_as_keywords": {"match_mapping_type": "string", "mapping": {"type": "keyword", "ignore_above": 1024}}}
+      ],
+      "properties": {
+        "@timestamp": {"type": "date"},
+        "message": {"type": "text"},
+        "msg": {"type": "text", "fields": {"keyword": {"type": "keyword", "ignore_above": 512}}},
+        "service": {"type": "keyword"},
+        "level": {"type": "keyword"},
+        "labels": {"type": "object", "dynamic": true},
+        "log": {"type": "flattened"},
+        "b2b": {"properties": {
+          "sku": {"type": "keyword"}, "round": {"type": "integer"},
+          "give_way": {"type": "float"}, "decided_by": {"type": "keyword"}}}
+      }
+    }
+  }
+}
