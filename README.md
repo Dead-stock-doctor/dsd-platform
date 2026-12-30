@@ -86,7 +86,8 @@ Without Azure OpenAI settings the agents and the critic fall back to rules, so t
 |---|---|---|
 | default | `docker compose up -d --build` | db, redis, simulator, inventory, watchdog, orchestrator, domain_mcp, auth, web, storefront, pricing_agent, bundle_agent, memory, learning |
 | `stretch` | `docker compose --profile stretch up -d --build` | loyalty_agent and b2b_agent (offers and café deals) |
-| `observability` | `docker compose --profile observability up -d` | *Not on `main` yet (open PR, Track 5):* Prometheus, Loki, Promtail, Grafana with one dashboard |
+| `live` | `docker compose --profile live up -d --build` | context (:8003): real weather, local events and paydays; set `CONTEXT_SOURCE=live` for domain_mcp to read it (D62) |
+| `observability` | `docker compose --profile observability up -d` | Prometheus (:9090), Loki, Alloy and Grafana (:3000, one dashboard); every service has `/metrics` (D61) |
 
 ## Demo
 
@@ -107,8 +108,8 @@ uv run python scripts/run_day.py --day 1 --manager wait   # day 1, one simulated
 5. Run the next day, `uv run python scripts/run_day.py --day 2 --manager wait`: proposals for matching batches cite
    the pinned lesson in their rationale.
 6. **Learning curve**: regret per day with learning on and off (filled by the experiment below).
-7. *Not on `main` yet (open PRs, Track 2):* **Post-mortems** (per day: regret, the worst batches, the critic's
-   lessons) and **Experiments** (curves from `results/` and the list of runs).
+7. From the learning curve page: **Post-mortems** (per day: regret, the worst batches, the critic's lessons) and
+   **Experiments** (curves from `results/` and the list of runs).
 
 `--manager approve` approves everything as proposed, for unattended runs; `--days N` runs several days in a row.
 
@@ -119,8 +120,9 @@ uv run python scripts/experiment.py --days 10 --seed 42   # 10 days learning off
 ```
 
 It resets the store (`seed.py --reset`) and memory before each half, waits for each night's curve point, writes
-`results/curve.json` and prints average regret on days 6-10, on vs off. Results committed under `results/` and the
-learning-state reset come from an open PR (Track 1); until then `results/` is ignored by git.
+`results/curve.json` and prints average regret on days 6-10, on vs off. The runs quoted in the docs are committed as
+`results/curve_10.json` and `results/curve_30.json` (see `results/README.md`); other files in `results/` stay out of
+git. To start a demo from nothing, `seed.py --reset --reset-learning` also empties memory and learning (dev only).
 
 ## Tests
 
