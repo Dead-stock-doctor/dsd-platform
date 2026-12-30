@@ -34,6 +34,7 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | GET | `/proposals?status=pending\|approved\|overridden\|auto` | – | `list[ProposalView]` |
 | POST | `/proposals` | `ProposalCreate` (every decision; `status="auto"` updates `batch.price` at once) | `ProposalView` (201) |
 | POST | `/proposals/{id}/approve` | `ApproveIn {price?, confirm?}` + header `X-User-Email` | `ProposalView`; an override below `floor_price` is **400**, below `unit_cost` without `confirm` is **428** (D64) |
+| GET | `/reports/approvals?day=&agent=&tier=&approver=` | – | `list[ApprovalRow]`: decided prices with proposed and final price, override, approver, lessons (D66) |
 
 `ProposalView` = `ProposalCreate` + `sku, current_price, list_price, floor_price, status, created_at`.
 
@@ -120,3 +121,4 @@ b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether 
 | GET | `/outcomes?sim_day=&learning=true` | – | `list[OutcomeView {learning_on, sim_day, batch_id, category, revenue, units_sold, units_wasted, actions}]`: the batches that finished that day, as recorded (D67) |
 | POST | `/whatif/parse` | `WhatIfQuestion {question}` (1 to 500 characters) | `WhatIfParse {out_of_scope, message?, reason?, preset?: {preset, sim_day}, scenario?: {sim_day, batch_id \| category, hour, action, discount}}`; 503 when Azure OpenAI is not configured, 502 when the model fails (D67) |
 | GET | `/about` | – | `LearningAbout {seed, recorded_at?}`: what the curve was recorded from (D65) |
+| GET | `/reports/daily?from=&to=` | – | `list[DailyReport]` per day and learning mode: revenue, cost, margin, markdown spend, waste, recovered vs no markdown (D66) |

@@ -2,6 +2,26 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · Business page: daily money and who approved what (for A, B and C)
+
+D66 adds contract models (`DailyReport`, `ApprovalRow`) and an inventory column; no existing field changes. It needs
+B's approval.
+
+- **D66 · Read-only reports for the Business page.** learning's `GET /reports/daily?from=&to=` answers one
+  `DailyReport` per simulated day and learning mode: revenue, cost of goods sold (units sold × unit cost), gross margin
+  (revenue − cost), markdown spend (units sold × list price − revenue: everything given away below list price on
+  shelf, offers and deals), units sold and wasted, waste value (units wasted × unit cost), and recovered revenue
+  against a no-markdown baseline (revenue − the same day replayed at 0 % off, the `0.0` arm learning already stores
+  each night in `batch_regret`). It lives in learning, not inventory, because only learning keeps both halves of the
+  experiment (the store is reset between them) and the replays; unit cost and list price come from inventory's batch
+  record, which is the same in both halves because the seed delivers the same batches. A batch counts on the day it
+  sold out or expired (D32). A day with a batch that was not replayed has no baseline rather than a made-up one.
+  inventory's `GET /reports/approvals?day=&agent=&tier=&approver=` answers one `ApprovalRow` per decided price (auto,
+  approved or overridden; never pending or withdrawn) with the agent's proposed price beside the final one: a new
+  `proposal.proposed_price` column keeps what the agent proposed, because an override overwrites `price`. Rows saved
+  before D66 have no proposed price (`null`). The page is `/business-report` (titled Business): `/business` is the
+  storefront's café portal.
+
 ## 2026-12-30 · The What-if page: a scenario endpoint and a question parser (for A, B and C)
 
 D67 changes the contracts (new models and endpoints only; no existing field changed): it needs B's approval.
