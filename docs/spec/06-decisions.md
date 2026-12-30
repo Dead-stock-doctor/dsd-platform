@@ -17,7 +17,8 @@ approval.
   spend and units sold from them; recovered revenue still compares the last day with its replay, since both cover that
   day only. Waste was already complete. A row recorded before D68 has no totals: its day counts the last day only and
   answers `full_sales: false`, and the page says so. The page's totals now cover only the days both runs have, so an
-  extra live day with learning on (day 11 after the recorded ten) is not added to one side only. The seed-42 snapshot
+  extra live day with learning on (day 11 after the recorded ten) is not added to one side only. The page also shows margin after waste (gross margin minus
+  waste value: revenue minus the cost of every unit that finished), worked out in the page from those two fields. The seed-42 snapshot
   was re-recorded after this change.
 
 ## 2026-12-30 · Business page: daily money and who approved what (for A, B and C)
