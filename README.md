@@ -87,7 +87,8 @@ Without Azure OpenAI settings the agents and the critic fall back to rules, so t
 | default | `docker compose up -d --build` | db, redis, simulator, inventory, watchdog, orchestrator, domain_mcp, auth, web, storefront, pricing_agent, bundle_agent, memory, learning |
 | `stretch` | `docker compose --profile stretch up -d --build` | loyalty_agent and b2b_agent (offers and café deals) |
 | `live` | `docker compose --profile live up -d --build` | context (:8003): real weather, local events and paydays; set `CONTEXT_SOURCE=live` for domain_mcp to read it (D62) |
-| `observability` | `docker compose --profile observability up -d` | Prometheus (:9090), Loki, Alloy and Grafana (:3000, one dashboard); every service has `/metrics` (D61) |
+| `observability` | `docker compose --profile observability up -d` | Prometheus (:9090), Loki, Alloy and Grafana (:3000, six dashboards: overview, services, AI, business portal and B2B, learning, logs); every service has `/metrics` (D61, D71) |
+| `elk` | `docker compose --profile elk up -d` | Optional: logs in Elasticsearch (:9200) through Logstash, searched in Kibana (:5601) with saved searches; about 2.5 GB of memory (D71) |
 
 ## Demo
 

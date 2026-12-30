@@ -2,6 +2,22 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · More Grafana dashboards, and ELK as an optional log stack (C, in A's infra)
+
+No contract or service change: every panel reads metrics and logs the services already export.
+
+- **D71 · Five more Grafana dashboards, and an `elk` compose profile.** Next to the overview (D61), Grafana gets
+  *services and APIs* (health, traffic, errors, p50/p95/p99, busiest and slowest endpoints, a service filter), *AI and
+  agents* (model calls, fallbacks, agent latency), *business portal and B2B agent* (bargains, offers, orders, how far
+  the store gave way and who decided, from D69/D70's log lines), *learning and decisions* (regret on vs off over days
+  1-10, lessons, proposals, events) and *logs* (search by service, level and text). They are written by
+  `infra/observability/grafana/make_dashboards.py`; edit it, not the JSON. The `elk` profile is optional and leaves
+  Loki alone: a second Alloy sends the project's container logs as OTLP JSON to Logstash (Alloy reads logs through the
+  Docker API, which works on Docker Desktop where log files cannot be mounted), Logstash splits them into one event
+  per line, parses each service's JSON line and the B2B agent's decisions, and writes `dsd-logs-YYYY.MM.DD` to
+  Elasticsearch; Kibana gets a data view and saved searches from a one-shot `elk_setup`. Elasticsearch runs single
+  node with security off, so every port is bound to 127.0.0.1. It needs about 2.5 GB of memory.
+
 ## 2026-12-30 · The B2B agent offers at-risk stock to registered businesses (C, storefront change)
 
 No contract change. Storefront's deal table gains two columns, added at start-up.
