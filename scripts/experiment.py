@@ -97,8 +97,12 @@ def main() -> None:
     ap.add_argument("--memory", default=os.getenv("EXPERIMENT_MEMORY_URL", "http://localhost:8005"))
     ap.add_argument("--timeout", type=float, default=600, help="seconds to wait for each nightly job")
     ap.add_argument("--out", default="results/curve.json", help="where to write the curve, relative to the repo root")
+    ap.add_argument("--manager-email", default=os.getenv("DEMO_MANAGER_EMAIL", ""),
+                    help="approved_by for the proposals run_day.py approves (passed on as DEMO_MANAGER_EMAIL)")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
+    if args.manager_email:  # run_day.py reads it for every day it runs
+        os.environ["DEMO_MANAGER_EMAIL"] = args.manager_email
 
     with httpx.Client(timeout=60) as c:
         c.post(f"{args.learning}/admin/reset")  # clear earlier experiments' curve (dev only; ignore if absent)

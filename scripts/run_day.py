@@ -40,8 +40,8 @@ async def latest(event_type: EventType, count: int = 200) -> list:
 
 class Runner:
     def __init__(self, http: httpx.AsyncClient, *, speed: float, manager: str, react_timeout: float,
-                 learn_timeout: float):
-        self.http, self.speed, self.manager = http, speed, manager
+                 learn_timeout: float, manager_email: str = MANAGER):
+        self.http, self.speed, self.manager, self.manager_email = http, speed, manager, manager_email
         self.react_timeout, self.learn_timeout = react_timeout, learn_timeout
         self.simulator, self.inventory = os.environ["SIMULATOR_URL"], os.environ["INVENTORY_URL"]
 
@@ -125,7 +125,7 @@ class Runner:
                 continue
             for p in pending:
                 r = await self.http.post(f"{self.inventory}/proposals/{p['proposal_id']}/approve", json={},
-                                         headers={"X-User-Email": MANAGER})
+                                         headers={"X-User-Email": self.manager_email})
                 if r.is_error:
                     print(f"         {p['proposal_id']} not approved: {r.status_code} {r.text}")
             return
@@ -175,6 +175,8 @@ async def main() -> None:
                    help="switch learning on or off first (POST /mode); by default its mode is left alone")
     p.add_argument("--manager", choices=["none", "wait", "approve"], default="none",
                    help="pending proposals: leave them, hold the clock for a person, or approve as proposed")
+    p.add_argument("--manager-email", default=os.getenv("DEMO_MANAGER_EMAIL") or MANAGER,
+                   help=f"who --manager approve records as approved_by (default DEMO_MANAGER_EMAIL, else {MANAGER})")
     p.add_argument("--react-timeout", type=float, default=30, help="seconds to wait for decisions each hour")
     p.add_argument("--learn-timeout", type=float, default=180, help="seconds to wait for learning each night")
     args = p.parse_args()
@@ -189,7 +191,7 @@ async def main() -> None:
             if args.learning is not None:
                 await set_learning(http, args.learning)
             runner = Runner(http, speed=args.speed, manager=args.manager, react_timeout=args.react_timeout,
-                            learn_timeout=args.learn_timeout)
+                            learn_timeout=args.learn_timeout, manager_email=args.manager_email)
             for day in range(args.day, args.day + args.days):
                 await runner.run_day(day, args.from_hour, args.to_hour)
         except (DayFailed, httpx.HTTPError) as e:

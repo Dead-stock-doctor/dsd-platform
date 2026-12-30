@@ -3,6 +3,7 @@
     uv run python scripts/seed.py                       # only if the store is empty
     uv run python scripts/seed.py --reset --days 30     # start again: ERASES sales, proposals, outcomes and events
     uv run python scripts/seed.py --reset --reset-learning   # ... and what memory and learning have learned (ENV=dev)
+    uv run python scripts/seed.py --load-demo           # load the recorded 10-day demo run (demo/snapshot-seed42)
 
 An empty store also stocks itself when inventory starts. --reset covers A's services, the orchestrator's runs, actions
 and offers (and its LangGraph checkpoints), the storefront's orders, bargains and demo window, and the event streams
@@ -94,9 +95,19 @@ async def main() -> None:
                    help="with --reset: also clear memory's lessons and posteriors and learning's regret (ENV=dev)")
     p.add_argument("--reset-businesses", action="store_true",
                    help="with --reset, also erase registered businesses and their KYC documents")
+    p.add_argument("--load-demo", nargs="?", const="demo/snapshot-seed42", metavar="DIR",
+                   help="instead of stocking, load a recorded demo run (default demo/snapshot-seed42; see "
+                        "scripts/demo_snapshot.py)")
     p.add_argument("--days", type=int, default=30, help="days of deliveries (default 30)")
     p.add_argument("--seed", type=int, help="seed for the quantities delivered (default SIM_SEED)")
     args = p.parse_args()
+    if args.load_demo:
+        import demo_snapshot  # scripts/demo_snapshot.py
+        snap = Path(args.load_demo)
+        manifest = await demo_snapshot.run("load", snap if snap.is_absolute() else ROOT / snap)
+        print(f"Loaded the demo run recorded {manifest['recorded_at'][:10]} (seed {manifest['seed']}): "
+              f"{sum(manifest['tables'].values())} rows.")
+        return
 
     if args.reset_businesses and not args.reset:
         p.error("--reset-businesses needs --reset")

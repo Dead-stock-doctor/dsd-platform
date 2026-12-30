@@ -116,3 +116,4 @@ b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether 
 | POST | `/nightly/{sim_day}` | – | `NightlyResult {sim_day, status: done\|skipped}` |
 | GET | `/postmortems/{sim_day}?learning=` | – | `PostMortem {sim_day, learning_on, regret_on?, regret_off?, batches, critic?, worst_batches, lessons}` (D58) |
 | GET | `/runs` | – | `list[LearningRun {learning_on, first_day, last_day, days, total_regret, mean_regret}]` (D58) |
+| GET | `/about` | – | `LearningAbout {seed, recorded_at?}`: what the curve was recorded from (D65) |
