@@ -91,14 +91,16 @@ Without Azure OpenAI settings the agents and the critic fall back to rules, so t
 ## Demo
 
 ```bash
-uv run python scripts/seed.py --reset --seed 42          # empty store, 30 days of deliveries
+uv run python scripts/seed.py --reset --seed 42          # empty store, 30 days of deliveries (keeps registered businesses)
 uv run python scripts/run_day.py --day 1 --manager wait   # day 1, one simulated hour per second; holds the clock
                                                           # while proposals wait for a manager
 ```
 
 1. Open http://localhost:5173 → **Today's prices**: the Watchdog flags surplus milk (days 1 and 2 are rainy);
-   small cuts are already applied, bigger ones wait. Approve one, or type another price to override it.
-2. **Offers and deals** (with `--profile stretch`): loyalty offers and café deals, and the cafés' replies.
+   small cuts are already applied, bigger ones wait. Approve one, or type another price to override it
+   (never below the floor; below cost asks you to confirm, D64).
+2. **Offers and deals** (with `--profile stretch`): loyalty offers and café deals, and the cafés' replies; the badge says whether Prompt
+   Shields screened them (`Prompt Shields: off` without `AZURE_CONTENT_SAFETY_*`).
 3. At 22:00 the day closes and learning runs its nightly job (`run_day.py` waits for it).
 4. **Lessons**: the critic's lessons from the worst regret, as candidates. Pin one to make agents see it at once
    (checkpoint 2), or retire it.

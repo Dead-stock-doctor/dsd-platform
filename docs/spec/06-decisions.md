@@ -2,6 +2,26 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · Demo hardening: price overrides, storefront reset, Prompt Shields status (for A, B and C)
+
+D64 changes the contracts (two optional fields; no existing field changed): it needs B's approval.
+
+- **D64 · A manager's price may not go below the batch floor, and below unit cost only when confirmed** (replaces
+  D33's "a manager may go below the floor"). On `POST /proposals/{id}/approve`, an override (a price that differs from
+  the proposal's) below `floor_price` answers **400** with the floor in the message; one between `floor_price` and
+  `unit_cost` answers **428** unless `ApproveIn.confirm` is true. Approving as proposed needs neither, because the
+  agents' price already respects the effective floor (below cost only within `BELOW_COST_WITHIN_HOURS` of expiry).
+  `ProposalView.unit_cost` (optional) lets Today's prices block a price below the floor and ask in a dialog before one
+  below cost; on a 428 it asks too. Why: on 2026-12-29 a demo override of Rs 1 on a Rs 115 batch was accepted, and a
+  typo like that would publish a loss to every loyalty member.
+- **`seed.py --reset` also empties the storefront's orders, order lines, bargains and demo window** (D60 extended).
+  Registered businesses and their KYC documents are accounts, not a run's state; `--reset-businesses` erases them too.
+- **Prompt Shields says whether it is on.** `GET /safety` on b2b_agent answers `{prompt_shields: on|off}` (configured or
+  not; never the endpoint or key) and Offers and deals shows it beside café deals, so the demo never implies café text
+  was screened when `AZURE_CONTENT_SAFETY_*` is unset. b2b_agent is the check that runs in the demo: the simulator's
+  cafés publish `b2b.reply.received` directly, and the agent screens a reply when it reads it; outreach_mcp screens
+  replies that come in through its webhook.
+
 ## 2026-12-29 · Metrics, an observability profile and agent evals (track 5, for A, B and C)
 
 No contract change: `/metrics` is operational, like `/health`, and is not in `api.py`. Shared files change
@@ -302,8 +322,8 @@ No contract model changed.
   stream `dsd.dead`. Connection errors are retried for as long as they last.
 - **D34 · One pending proposal per batch.** A new proposal withdraws the older pending one, and so does the batch
   selling out or expiring. Withdrawn proposals are not listed, and approving one answers 409. (Asked for by B.)
-- **D33 · Overrides** (refines D15). `override` is true only when the price differs from the proposed one. A manager may
-  go below the floor but not above `list_price`. Only `markdown` and `bundle` change `batch.price`; offers and B2B
+- **D33 · Overrides** (refines D15; floor rule replaced by D64). `override` is true only when the price differs from the
+  proposed one. A manager may go below the floor but not above `list_price`. Only `markdown` and `bundle` change `batch.price`; offers and B2B
   deals are private.
 - **D32 · One `outcome.recorded` per batch, on the day it sells out or expires**, published just before `day.closed`. A
   batch still on sale has no waste yet, so an earlier outcome would teach that any price sells everything.
