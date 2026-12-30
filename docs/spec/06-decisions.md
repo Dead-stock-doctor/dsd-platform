@@ -2,6 +2,26 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · The B2B agent offers at-risk stock to registered businesses (C, storefront change)
+
+No contract change. Storefront's deal table gains two columns, added at start-up.
+
+- **D70 · In the night window, the B2B agent offers each approved business up to three products close to their date;
+  code sets every price.** The first time a business opens the portal in a night window, storefront's
+  `GET /business/offers` sends b2b_agent's `POST /offers/pick` the business's type, the product codes it ordered before
+  (no names or contacts) and the products on sale with packs left that expire within 48 hours. The agent
+  (gpt-4.1-mini, with active and pinned lessons for those categories) picks at most three: a product, packs, a share
+  from 0 to 0.5 of the way from the pack price to the store's limit for the opening price, and one sentence of pitch
+  with no numbers. Code drops products not offered to it and repeats, caps packs at what is left, clamps the share and
+  drops a pitch with a number. Storefront turns each pick into an ordinary deal (`origin = "agent"`, the pitch kept,
+  the limit from `limit_for` as for any bargain) at a price never below the limit, worded by code, not a model. The
+  business can take an offer as it is, bargain over it with D69's four offers, or ignore it; it stays one bargain per
+  product a night, so a product the business already bargains over is not offered. The agent is asked once per
+  business per window (kept in the storefront process; a restart may ask again, which adds nothing already there).
+  When the agent is off, slow (12 s) or answers badly there are no offers; when it has no model, simple rules pick
+  what that kind of business usually buys, past purchases first, then soonest to go. The portal shows offers first,
+  with a badge, the pitch and a "Take the offer" button.
+
 ## 2026-12-30 · The B2B agent bargains with businesses on the portal (C, storefront change)
 
 No contract change: the request and answer are b2b_agent's own models, and storefront keeps a small client for them.
@@ -17,7 +37,7 @@ No contract change: the request and answer are b2b_agent's own models, and store
   four offers, and the wording model still names only the decided price. The buyer's text goes through Prompt Shields
   in b2b_agent first; flagged text reaches neither model. When the agent is off (it runs in the stretch profile),
   slow (8 s) or answers badly, the fixed schedule answers as before, so bargaining never stops. Set `B2B_AGENT_URL`
-  empty to turn the agent off. Step 2, the agent offering at-risk stock to registered businesses, is not built.
+  empty to turn the agent off. Step 2 is D70.
 
 ## 2026-12-30 · Whole-life sales on outcomes, so the Business page's money is complete (for A, B and C)
 
