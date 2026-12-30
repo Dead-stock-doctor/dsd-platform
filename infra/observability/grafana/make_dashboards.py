@@ -101,8 +101,9 @@ def text(content):
 
 
 def var_query(name, label, ds, query, multi=True):
+    # Loki refuses a selector that matches an empty value, so "All" is ".+" there.
     return {"name": name, "label": label, "type": "query", "datasource": ds, "query": query, "refresh": 2,
-            "includeAll": True, "multi": multi, "allValue": ".*", "current": {"text": "All", "value": "$__all"},
+            "includeAll": True, "multi": multi, "allValue": ".+" if ds is LOKI else ".*", "current": {"text": "All", "value": "$__all"},
             "sort": 1}
 
 
