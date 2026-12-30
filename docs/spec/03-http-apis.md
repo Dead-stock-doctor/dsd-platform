@@ -84,6 +84,7 @@ Every request carries the `X-User-*` headers from nginx. `/shop` is for customer
 | POST, GET | `/business/deals` | `{sku, packs}` | a bargain (201, night only); tonight's bargains |
 | POST | `/business/deals/{id}/offers` | `{price, text}` | the bargain with the negotiator's answer |
 | POST | `/business/deals/{id}/accept` | – | the agreed bargain |
+| GET | `/business/offers` | – | the B2B agent's offers to this business tonight, as bargains (night only, D70) |
 | GET | `/manage/businesses`, `/manage/documents/{id}` | – | registrations with the agent's checks; one document (manager) |
 | POST | `/manage/businesses/{id}/decision` | `{approve, note}` | the registration (manager) |
 | PUT | `/manage/window` | `{slot: morning\|night\|null}` | the window (manager) |
@@ -99,7 +100,9 @@ are in `AgentTask.batch`, so a kit takes that item from `batch` and the rest fro
 b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether café text is screened (D64), and
 `POST /bargain/turn` (internal, for storefront) `{sku, name, category, packs, packs_left, pack_size, opening_price, asking,
 offer, round, hours_left, buyer_text, history}` → `{give_way, angle, reason, decided_by, screened, lessons_used}`: how far
-the store gives way on a business's offer (D69). No store limit is sent.
+the store gives way on a business's offer (D69). No store limit is sent. And `POST /offers/pick` (internal, for
+storefront) `{business_type, past_skus, items: [{sku, name, category, hours_left, packs_left, pack_size}]}` →
+`{picks: [{sku, packs, give_way (0–0.5), pitch}], decided_by, lessons_used}`: what to offer one business tonight (D70).
 
 ## memory (C, :8005)
 | Method | Path | Request | Response |
