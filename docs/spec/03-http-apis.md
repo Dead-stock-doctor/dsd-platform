@@ -33,6 +33,7 @@ Every service also answers `GET /health` → `{"service": "<name>", "status": "o
 | GET | `/proposals?status=pending\|approved\|overridden\|auto` | – | `list[ProposalView]` |
 | POST | `/proposals` | `ProposalCreate` (every decision; `status="auto"` updates `batch.price` at once) | `ProposalView` (201) |
 | POST | `/proposals/{id}/approve` | `ApproveIn {price?, confirm?}` + header `X-User-Email` | `ProposalView`; an override below `floor_price` is **400**, below `unit_cost` without `confirm` is **428** (D64) |
+| GET | `/reports/approvals?day=&agent=&tier=&approver=` | – | `list[ApprovalRow]`: decided prices with proposed and final price, override, approver, lessons (D66) |
 
 `ProposalView` = `ProposalCreate` + `sku, current_price, list_price, floor_price, status, created_at`.
 
@@ -117,3 +118,4 @@ b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether 
 | GET | `/postmortems/{sim_day}?learning=` | – | `PostMortem {sim_day, learning_on, regret_on?, regret_off?, batches, critic?, worst_batches, lessons}` (D58) |
 | GET | `/runs` | – | `list[LearningRun {learning_on, first_day, last_day, days, total_regret, mean_regret}]` (D58) |
 | GET | `/about` | – | `LearningAbout {seed, recorded_at?}`: what the curve was recorded from (D65) |
+| GET | `/reports/daily?from=&to=` | – | `list[DailyReport]` per day and learning mode: revenue, cost, margin, markdown spend, waste, recovered vs no markdown (D66) |
