@@ -124,6 +124,18 @@ It resets the store (`seed.py --reset`) and memory before each half, waits for e
 `results/curve_10.json` and `results/curve_30.json` (see `results/README.md`); other files in `results/` stay out of
 git. To start a demo from nothing, `seed.py --reset --reset-learning` also empties memory and learning (dev only).
 
+### Recorded demo run (D65)
+
+```bash
+uv run python scripts/seed.py --load-demo                 # the recorded seed-42 run, loaded in seconds
+```
+
+`demo/snapshot-seed42/` holds one real 10-day run (learning off, reset, learning on; real models; manager proposals
+approved as proposed by `DEMO_MANAGER_EMAIL`). Loading it fills the Learning curve, Post-mortems, Lessons, the
+Business page and What-if from that run; it replaces the store's data, memory and learning (registered businesses are
+kept). To record a new one, run the experiment on a spare stack, then `uv run python scripts/demo_snapshot.py save`;
+see `demo/snapshot-seed42/README.md`.
+
 ## Tests
 
 ```bash

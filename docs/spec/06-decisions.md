@@ -2,6 +2,24 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · A recorded demo run: snapshot, load and the curve's source (C)
+
+D65 adds a contract model (`LearningAbout`); no existing field changes. It needs B's approval.
+
+- **D65 · The site's history comes from one recorded run, saved as a snapshot and loaded in seconds.**
+  `scripts/experiment.py --days 10 --seed 42` runs ten days with learning off, resets, then ten days with learning on
+  (real models; manager-tier proposals approved as proposed by `run_day.py --manager approve`, recorded as
+  `approved_by = DEMO_MANAGER_EMAIL`, `demo-manager@<the allowed domain>` for the demo). `scripts/demo_snapshot.py save`
+  then writes the rows of the inventory, orchestrator, memory, learning and simulator schemas (gzipped CSV per table),
+  the clock and café replies from Redis and `results/*.json` to `demo/snapshot-seed42/`; `load` (or
+  `seed.py --load-demo`) empties those schemas, the storefront's run data and the event streams and copies the rows
+  back, checking every table's row count against `manifest.json`. LangGraph's checkpoint tables are left out (working
+  state, not shown). The simulator schema is included because What-if replays read its hourly sales. Nothing is typed
+  in: every number on the site is a row from that run. learning's `GET /about` answers `{seed, recorded_at}` (the last
+  night's start) and the Learning curve shows "Simulated store, seed 42, recorded <date>".
+  Because the experiment resets the store between halves, inventory and the simulator hold the learning-on half;
+  learning's per-batch outcomes and replays hold both halves.
+
 ## 2026-12-30 · Demo hardening: price overrides, storefront reset, Prompt Shields status (for A, B and C)
 
 D64 changes the contracts (two optional fields; no existing field changed): it needs B's approval.
