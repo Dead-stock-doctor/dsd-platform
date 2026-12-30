@@ -13,7 +13,8 @@ uv run python scripts/demo_snapshot.py save
 
 `experiment.py` runs ten days with learning off, resets the store and memory, then ten days with learning on.
 `run_day.py --manager approve` approves manager-tier proposals as proposed, recorded as `DEMO_MANAGER_EMAIL`
-(`demo-manager@` the allowed sign-in domain). `manifest.json` gives the seed, when the run finished (`recorded_at`, the
+(`demo-manager@` the allowed sign-in domain). Recorded after D68, so every outcome carries the batch's whole-life sales and the Business page's money is complete.
+`manifest.json` gives the seed, when the run finished (`recorded_at`, the
 last night's start) and the row count of every table.
 
 ## What is in it
