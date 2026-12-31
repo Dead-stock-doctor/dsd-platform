@@ -39,17 +39,17 @@ services:
 
   simulator:  # A
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-simulator:88250332584be32ce9bd41c5206fc327a13098fc
+    image: ghcr.io/dead-stock-doctor/dsd-simulator:f465a747250e1f4003fde79b06c3c1390fdeeb8c
     ports: ["127.0.0.1:8004:8004"]
 
   inventory:  # A
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-inventory:39fec7f2824a468b9dc9a448ab1a7061b2755953
+    image: ghcr.io/dead-stock-doctor/dsd-inventory:e2c8f6c5c4533945154f93ee9839b592042722b6
     ports: ["127.0.0.1:8002:8002"]
 
   watchdog:  # A - same image as inventory
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-inventory:39fec7f2824a468b9dc9a448ab1a7061b2755953
+    image: ghcr.io/dead-stock-doctor/dsd-inventory:e2c8f6c5c4533945154f93ee9839b592042722b6
     command: ["python", "-m", "app.watchdog"]
     environment: {METRICS_PORT: "9102"}  # D61: Prometheus scrapes the worker here (compose network only)
     depends_on:
@@ -59,76 +59,76 @@ services:
 
   context:  # A - real weather, events and paydays (D62); domain_mcp reads it only when CONTEXT_SOURCE=live
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-context:230943f81130e6459872db6b7525579e7d04e98e
+    image: ghcr.io/dead-stock-doctor/dsd-context:48adafa969ecd07a7b7ccd52a5c9a302061b58dd
     ports: ["127.0.0.1:8003:8003"]
     profiles: [live]
 
   orchestrator:  # B
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-orchestrator:70d214dd73ddb70dfaf538eed287fccac6f70c8b
+    image: ghcr.io/dead-stock-doctor/dsd-orchestrator:4e80ea2143b85dfe885cf0ca93a82ec276350fd9
     ports: ["127.0.0.1:8010:8010"]
 
   domain_mcp:  # B
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-domain-mcp:692045a259925ebb0c8a627db96c662287e7ed1d
+    image: ghcr.io/dead-stock-doctor/dsd-domain-mcp:630251c2dd32e835357e5c6485fbe04f7e2b1cd6
     ports: ["127.0.0.1:8101:8101"]
     environment:  # from the shell or .env; live needs --profile live (D62)
       CONTEXT_SOURCE: ${CONTEXT_SOURCE:-simulator}
 
   outreach_mcp:  # B - offers out, café replies in (D59)
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-outreach-mcp:cd3650fff935d6cc066a303afb99eb21bb18ff94
+    image: ghcr.io/dead-stock-doctor/dsd-outreach-mcp:c2fcda1553d57db9c7c333f4c9f2ef8c1ccd5699
     ports: ["127.0.0.1:8104:8104"]
 
   pos_esl_mcp:  # B - shelf labels (D59)
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-pos-esl-mcp:b6d82760719f0916bebc75975d5e260b932edb35
+    image: ghcr.io/dead-stock-doctor/dsd-pos-esl-mcp:d9a254a0b95da4f24d73477c731d3fa433ec71f4
     ports: ["127.0.0.1:8105:8105"]
 
   auth:  # B - always on: web asks it about every request
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-auth:346dbe4db5aee5e929cc1c0a02921ef71717ad5c
+    image: ghcr.io/dead-stock-doctor/dsd-auth:9da02b95e2b86923605ff1ab60d2463c4c26519c
     ports: ["127.0.0.1:8001:8001"]
 
   web:  # B - http://localhost:5173
-    image: ghcr.io/dead-stock-doctor/dsd-web:81fa2344504440fd54f607f4d13963b1e3046991
+    image: ghcr.io/dead-stock-doctor/dsd-web:e95513ad3a5ee3050a33eb98a835a69ed9a66daa
     ports: ["127.0.0.1:5173:5173"]
     depends_on: [auth, inventory, simulator, memory, learning, storefront]
 
   storefront:  # B - customer shop, business portal, KYC agent and negotiator
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-storefront:463cdfd1df383c9265c9d75a2aac2575a215b526
+    image: ghcr.io/dead-stock-doctor/dsd-storefront:9c3d99bbca89d67add00aa8a6059952d64c2b52a
     ports: ["127.0.0.1:8011:8011"]
 
   pricing_agent:  # C
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-pricing-agent:2f8be968276167d0c35cccf3f44b3371fa3301f3
+    image: ghcr.io/dead-stock-doctor/dsd-pricing-agent:6a068eb19846e84c915748d3cec6f97cf9d60bad
     ports: ["127.0.0.1:8201:8201"]
 
   bundle_agent:  # C
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-bundle-agent:a4a1be66edcb96bdf40dea9b85afd319ce286d30
+    image: ghcr.io/dead-stock-doctor/dsd-bundle-agent:14d956e67dad690e986fa035bb192c58d11fec37
     ports: ["127.0.0.1:8202:8202"]
 
   memory:  # C
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-memory:987d2ef9b622dd0294081dd68301653900f6c8ba
+    image: ghcr.io/dead-stock-doctor/dsd-memory:6f63b6d12634e81a662692870aad23034e779c8d
     ports: ["127.0.0.1:8005:8005"]
 
   learning:  # C
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-learning:44d758b564bf8b5c84ac3cc03cfca44f0bbb945d
+    image: ghcr.io/dead-stock-doctor/dsd-learning:0467220013db34fbf71e5ddc0bbd5a26d96f65da
     ports: ["127.0.0.1:8006:8006"]
 
   loyalty_agent:  # C
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-loyalty-agent:b003b590988c57b61e9c7886522685a69bcf872f
+    image: ghcr.io/dead-stock-doctor/dsd-loyalty-agent:8b4a9d5d9fb90fcb42bc996ee2f1c537e7fe609c
     ports: ["127.0.0.1:8203:8203"]
     profiles: [stretch]
 
   b2b_agent:  # C
     <<: *service
-    image: ghcr.io/dead-stock-doctor/dsd-b2b-agent:de919b1abcfdd47da41d7efdc3bc4b3da0ac5899
+    image: ghcr.io/dead-stock-doctor/dsd-b2b-agent:0785e0f9b9a33144e786654cd3712c151bd4c1dc
     ports: ["127.0.0.1:8204:8204"]
     profiles: [stretch]
 
