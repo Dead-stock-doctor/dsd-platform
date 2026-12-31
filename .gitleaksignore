@@ -1,0 +1,6 @@
+# dsd-auth image commit SHA, not a secret (docker-compose.yml:90 pins ghcr.io/dead-stock-doctor/dsd-auth:<git sha>;
+# gitleaks' generic-api-key rule reads the 40-hex commit id after "auth" as a key). One line per pin commit.
+# 346dbe4db5aee5e929cc1c0a02921ef71717ad5c = dsd-auth "chore: make dsd-auth a standalone repo"
+1d31c3d39302c27411b7793efd9d51cab781c42d:docker-compose.yml:generic-api-key:90
+# 9da02b95e2b86923605ff1ab60d2463c4c26519c = dsd-auth v1.1.0
+6a9b45d37cd2062fbeba7b362fa3eaee61bf41e9:docker-compose.yml:generic-api-key:90

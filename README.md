@@ -89,6 +89,14 @@ https://claude.ai/artifact/GTpnb1nXkwU4k4usTw5txJ
 - **All results come from simulation** (a seeded simulated store and simulated shoppers and businesses), not a real
   shop. Learning's effect varies by seed; see [`docs/results.md`](docs/results.md) for the multi-seed check.
 - **ghcr images** must be public for `make up` to pull without `docker login ghcr.io`.
+- **Known open issues (not fixed in v1.1.0):**
+  - Offers on batches that have expired stay `open` in the orchestrator (they are only revoked when a sale sells
+    the batch out).
+  - The storefront calls the B2B agent (up to 8 s) while holding the deal's database row lock, which can use up
+    the connection pool under load.
+  - B2B lessons (`b2b:<category>`) never retire: after they become active they get no feedback.
+  - Running `scripts/experiment.py --b2b-compare` between 22:00 and 23:00 (wall clock) overlaps the real night
+    ordering window.
 
 ## Compose profiles
 
