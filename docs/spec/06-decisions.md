@@ -2,6 +2,23 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-31 · A B2B experiment with simulated businesses (C)
+
+No contract or service change: the experiment drives the real storefront and agent through their HTTP endpoints.
+
+- **D73 · `scripts/experiment.py --b2b-compare` measures what the B2B agent's offers change.** Two learning-on runs of
+  the same seeded days, from an empty store each time: the first without businesses, the second with three
+  simulated businesses (a café, a hotel and a grocer, `scripts/b2b_night.py`). They register once through the real
+  KYC form and a manager account approves them. Each evening, before the store's last selling hour (21:00; the
+  simulated clock has no 22:00, and the day's waste is counted at close), the experiment opens the night window and
+  each business asks for the agent's offers and answers them by fixed, seeded rules: it ignores what it does not use,
+  more packs than it can use, and one night in seven; it takes an offer at its target discount (its own, ±5 points
+  per product and night); else it bargains up to 5 points past its target and walks away beyond that. What it agrees
+  it orders, so the sale goes through inventory like a shopper's. `results/b2b.json` keeps both runs' daily money
+  (`/reports/daily`), each night's answers and the agent's offers. Why: "the agent saved this much food" must come
+  from a run, not be typed in. The buyers' rules are an assumption, like the simulator's demand rules, and one run
+  each is a single sample: learning and the agent's model vary from run to run.
+
 ## 2026-12-30 · The B2B agent learns from its offers (C, in B's storefront and web)
 
 No change to `contracts/`: lessons use the existing `LessonCreate`, and the new endpoints are storefront's and
