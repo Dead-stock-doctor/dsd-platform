@@ -90,6 +90,7 @@ Every request carries the `X-User-*` headers from nginx. `/shop` is for customer
 | PUT | `/manage/window` | `{slot: morning\|night\|null}` | the window (manager) |
 | GET | `/manage/orders` | – | every web order |
 | POST | `/manage/orders/{id}/collected` | – | the order (manager) |
+| GET | `/manage/agent-deals` | – | `{summary: {offers, taken, bargained, no_deal, ignored, open, recovered, average_discount?}, offers: [{id, business, business_type, sku, name, category, packs, pack_price, price, discount, rounds, outcome, ordered, recovered, slot_id, created_at}]}`: the B2B agent's offers and what became of them (manager or viewer, D72) |
 
 ## agents (C, :8201 pricing, :8202 bundle, :8203 loyalty, :8204 b2b)
 `POST /a2a/tasks` `AgentTask` → `Proposal`, or **204** when there is nothing to propose. Answer within 20 s.
@@ -102,7 +103,8 @@ b2b_agent also serves `GET /safety` → `{prompt_shields: "on"|"off"}`: whether 
 offer, round, hours_left, buyer_text, history}` → `{give_way, angle, reason, decided_by, screened, lessons_used}`: how far
 the store gives way on a business's offer (D69). No store limit is sent. And `POST /offers/pick` (internal, for
 storefront) `{business_type, past_skus, items: [{sku, name, category, hours_left, packs_left, pack_size}]}` →
-`{picks: [{sku, packs, give_way (0–0.5), pitch}], decided_by, lessons_used}`: what to offer one business tonight (D70).
+`{picks: [{sku, packs, give_way (0–0.6), pitch}], decided_by, lessons_used}`: what to offer one business tonight (D70;
+the share has a floor by hours left, D72).
 
 ## memory (C, :8005)
 | Method | Path | Request | Response |
@@ -127,4 +129,5 @@ storefront) `{business_type, past_skus, items: [{sku, name, category, hours_left
 | GET | `/outcomes?sim_day=&learning=true` | – | `list[OutcomeView {learning_on, sim_day, batch_id, category, revenue, units_sold, units_wasted, actions}]`: the batches that finished that day, as recorded (D67) |
 | POST | `/whatif/parse` | `WhatIfQuestion {question}` (1 to 500 characters) | `WhatIfParse {out_of_scope, message?, reason?, preset?: {preset, sim_day}, scenario?: {sim_day, batch_id \| category, hour, action, discount}}`; 503 when Azure OpenAI is not configured, 502 when the model fails (D67) |
 | GET | `/about` | – | `LearningAbout {seed, recorded_at?}`: what the curve was recorded from (D65) |
+| POST | `/offers/learn/{sim_day}` | – | `{offers, created, merged}`: lessons from the B2B agent's offers now, as the nightly job writes them (internal, demo; 409 when learning is off, D72) |
 | GET | `/reports/daily?from=&to=` | – | `list[DailyReport]` per day and learning mode: revenue, cost, margin, markdown spend, waste, recovered vs no markdown (D66); money from whole-life sales, `full_sales` (D68) |
