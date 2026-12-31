@@ -1,0 +1,56 @@
+{
+  "seed": 4,
+  "days": 10,
+  "curve": [
+    {
+      "sim_day": 1,
+      "regret_on": 469.5,
+      "regret_off": 396.0
+    },
+    {
+      "sim_day": 2,
+      "regret_on": 793.0,
+      "regret_off": 749.0
+    },
+    {
+      "sim_day": 3,
+      "regret_on": 221.0,
+      "regret_off": 228.0
+    },
+    {
+      "sim_day": 4,
+      "regret_on": 663.5,
+      "regret_off": 1004.5
+    },
+    {
+      "sim_day": 5,
+      "regret_on": 92.25,
+      "regret_off": 571.5
+    },
+    {
+      "sim_day": 6,
+      "regret_on": 564.0,
+      "regret_off": 508.0
+    },
+    {
+      "sim_day": 7,
+      "regret_on": 74.25,
+      "regret_off": 318.0
+    },
+    {
+      "sim_day": 8,
+      "regret_on": 492.5,
+      "regret_off": 581.75
+    },
+    {
+      "sim_day": 9,
+      "regret_on": 278.0,
+      "regret_off": 647.0
+    },
+    {
+      "sim_day": 10,
+      "regret_on": 317.5,
+      "regret_off": 401.5
+    }
+  ]
+}
