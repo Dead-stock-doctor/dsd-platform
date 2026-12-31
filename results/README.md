@@ -126,3 +126,33 @@ In the off half, memory being unavailable matters little, because nothing has be
 - Do not compare these numbers with earlier results. Those runs inherited offers across resets (fixed here, D60).
   They also came from code before D47's demand model.
 - Not measured here: profit and waste. Use `GET /curve` and inventory's outcomes for those.
+
+# B2B experiment (D73): `b2b_10.json`
+
+One run of `python scripts/experiment.py --b2b-compare --days 10 --seed 42` on 2026-12-31, 04:58–05:24 UTC. It used
+its own freshly started, empty compose stack (`dsd-b2bx`), not the demo stack. The same 10 days ran twice with
+learning on, each from an empty store: first without businesses, then with three simulated businesses (a café, a
+hotel and a grocer, `scripts/b2b_night.py`) answering the B2B agent's offers each night before the last selling hour.
+
+- Services: docker images built from main `2a32245` (#47, D72). Scripts: `experiment.py` and `b2b_night.py` as merged
+  in #48 (`a5daea0`). Models: as in the learning runs above (`gpt-4.1-mini` for the B2B agent and the negotiator).
+- The Business page shows these numbers from `web/src/pages/b2bExperiment.json`, a copy that a web test checks
+  against this file.
+
+| Days 1–10 | Without businesses | With businesses | Change |
+|---|---|---|---|
+| Units wasted | 190 | 100 | −90 (−47%) |
+| Waste value (at cost) | ₹8,301 | ₹4,163 | −₹4,138 |
+| Revenue | ₹1,58,499 | ₹1,62,819.75 | +₹4,320.75 |
+| Gross margin | ₹45,398 | ₹45,580.75 | +₹182.75 |
+| Margin after waste | ₹37,097 | ₹41,417.75 | +₹4,320.75 (+11.6%) |
+| Given away in discounts | ₹18,880 | ₹20,934.25 | +₹2,054.25 |
+
+The agent made 19 offers: 13 bought (2 at the opening price, 11 after bargaining), 4 ignored, 2 without a deal; the
+businesses ordered ₹8,539. The 90 extra units sold match the 90 fewer wasted. The run also wrote 7 `b2b:` lessons
+(4 active), for example "Cafés bought 1 of 1 dairy offers at about 12% off".
+
+Caveats: one run each, so this is a single sample; learning and the model vary from run to run (the learning
+runs above show how large that is). The buyers follow rules we wrote (D73). Most offers opened only about 4% below the
+pack price, because D72's floor is a share of the way to the store's limit, not a discount; that is why 11 of the 13
+needed bargaining.
