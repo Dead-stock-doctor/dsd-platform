@@ -1,0 +1,19 @@
+# Every Dead Stock Doctor repo, cloned next to dsd-platform by `make clone-all` (owner in brackets).
+dsd-contracts       # B
+dsd-common          # A
+dsd-simulator       # A
+dsd-inventory       # A (includes the Watchdog)
+dsd-context         # A
+dsd-orchestrator    # B
+dsd-auth            # B
+dsd-storefront      # B
+dsd-domain-mcp      # B
+dsd-pos-esl-mcp     # B
+dsd-outreach-mcp    # B
+dsd-web             # B
+dsd-pricing-agent   # C
+dsd-bundle-agent    # C
+dsd-loyalty-agent   # C
+dsd-b2b-agent       # C
+dsd-memory          # C
+dsd-learning        # C

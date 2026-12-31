@@ -1,23 +1,33 @@
 [project]
-name = "dead-stock-doctor"
-version = "0.1.0"
-description = "uv workspace root (not a package)"
+name = "dsd-platform"
+version = "1.0.0"
+description = "Runs the whole Dead Stock Doctor system: compose, infra, scripts, demo snapshot, spec (owner: A)"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+# The scripts (seed, run_day, experiment, demo snapshot) talk to the services over HTTP and to Postgres and Redis.
+# seed.py also uses dsd-inventory's tables through its code, from the clone next to this repo (make clone-all).
+dependencies = [
+  "dsd-contracts @ git+https://github.com/dead-stock-doctor/dsd-contracts@v1.0.0",
+  "dsd-common @ git+https://github.com/dead-stock-doctor/dsd-common@v1.0.0",
+  "httpx>=0.27",
+  "asyncpg>=0.30",
+  "redis>=5.2",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "python-dotenv>=1.0",
+  "fastapi>=0.115",
+  "pydantic-settings>=2.3",
+]
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.24", "httpx>=0.27", "ruff>=0.8"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.8", "fakeredis[lua]>=2.26", "aiosqlite>=0.20", "respx>=0.21"]
+# scripts/eval_agents.py loads the four agents in-process from their clones: their runtime dependencies.
+evals = ["uvicorn[standard]>=0.30", "langchain-openai>=0.2", "langfuse>=2", "numpy>=1.26"]
 
 [tool.uv]
 package = false
 
-[tool.uv.workspace]
-members = ["contracts", "libs/*", "services/*"]
-
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["web"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -27,7 +37,7 @@ ignore = ["E501"]  # line length is left to review
 extend-immutable-calls = ["fastapi.Query", "fastapi.Header", "fastapi.Depends"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["dsd_contracts", "dsd_common", "app"]
+known-first-party = ["dsd_contracts", "dsd_common", "app", "siblings"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

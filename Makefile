@@ -1,30 +1,51 @@
-# Each package is tested in its own pytest run: every service has a top-level `app` package.
-PKGS := contracts libs/dsd_common $(sort $(wildcard services/*))
+# dsd-platform runs the whole system from the per-service repos (cloned next to this one).
+#   make clone-all   clone (or update) every repo in repos.txt into ../
+#   make up          start the stack from the pinned ghcr.io/dead-stock-doctor images
+#   make up-dev      build every image from the clones instead (compose.dev.yml) and start it
+#   make test-all    lint and test every repo, then this one
+#   make load-demo   load the recorded seed-42 demo run (Learning curve: 10 days on and off)
+#   make pin         pin the compose images to the commits the clones are on
+# Profiles as before: PROFILES="--profile stretch --profile observability" make up
 
-.PHONY: up down test lint schemas sync evals observability
+PROFILES ?=
+COMPOSE := docker compose -f docker-compose.yml
 
-sync:
-	uv sync --all-packages
+.PHONY: clone-all up up-dev down pull test-all test lint load-demo pin evals observability
+
+clone-all:
+	sh scripts/repos.sh clone
+
+pull:
+	$(COMPOSE) $(PROFILES) pull
 
 up:
-	docker compose up -d --build
+	$(COMPOSE) $(PROFILES) up -d
+
+up-dev:
+	$(COMPOSE) -f compose.dev.yml $(PROFILES) up -d --build
 
 down:
-	docker compose down
+	$(COMPOSE) $(PROFILES) down
+
+test-all:
+	sh scripts/repos.sh test
 
 test:
-	@set -e; for d in $(PKGS); do echo "== $$d"; (cd $$d && uv run pytest -q); done
+	uv run pytest -q
 
 lint:
 	uv run ruff check .
 
-schemas:
-	uv run python -m dsd_contracts.export
+load-demo:
+	uv run python scripts/seed.py --load-demo
 
-# D61: agent evals on 10 fixed batches (fallbacks; add ARGS="--mode real" for the models and Langfuse scores)
+pin:
+	uv run python scripts/pin_images.py
+
+# D61: agent evals on 10 fixed batches (fallbacks; ARGS="--mode real" for the models and Langfuse scores)
 evals:
-	uv run --all-packages python scripts/eval_agents.py $(ARGS)
+	uv run --group evals python scripts/eval_agents.py $(ARGS)
 
 # D61: Prometheus :9090, Grafana :3000, Loki :3100 next to the stack
 observability:
-	docker compose --profile observability up -d --build
+	$(COMPOSE) --profile observability up -d

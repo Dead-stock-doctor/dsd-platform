@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ci:
+    uses: dead-stock-doctor/.github/.github/workflows/ci.yml@main
+    with:
+      kind: python
+      postgres: true
+      redis: true
+      # The scripts' tests load dsd-inventory from its clone, and check dsd-web's copy of the B2B results.
+      setup: |
+        sh scripts/repos.sh clone
+        docker exec -i db psql -U dsd -d dsd -v ON_ERROR_STOP=1 < infra/postgres/init.sql
+      after-tests: |
+        cp .env.example .env
+        docker compose -f docker-compose.yml --profile stretch --profile observability --profile live --profile elk config -q
+        docker compose -f docker-compose.yml -f compose.dev.yml --profile stretch config -q

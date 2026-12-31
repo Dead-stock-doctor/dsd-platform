@@ -1,0 +1,92 @@
+# Build every image from the clones next to dsd-platform (make clone-all) instead of pulling the pinned ones:
+#   docker compose -f docker-compose.yml -f compose.dev.yml up -d --build      (or: make up-dev)
+# DSD_GIT_BASE lets the Python builds read dsd-contracts and dsd-common from a mirror; the default is GitHub.
+
+x-py-build: &py-args
+  DSD_GIT_BASE: ${DSD_GIT_BASE:-https://github.com/dead-stock-doctor/}
+
+services:
+  simulator:
+    image: dsd-local/dsd-simulator:dev
+    build:
+      context: ../dsd-simulator
+      args: *py-args
+  inventory:
+    image: dsd-local/dsd-inventory:dev
+    build:
+      context: ../dsd-inventory
+      args: *py-args
+  watchdog:
+    image: dsd-local/dsd-inventory:dev
+    build:
+      context: ../dsd-inventory
+      args: *py-args
+  context:
+    image: dsd-local/dsd-context:dev
+    build:
+      context: ../dsd-context
+      args: *py-args
+  orchestrator:
+    image: dsd-local/dsd-orchestrator:dev
+    build:
+      context: ../dsd-orchestrator
+      args: *py-args
+  domain_mcp:
+    image: dsd-local/dsd-domain-mcp:dev
+    build:
+      context: ../dsd-domain-mcp
+      args: *py-args
+  outreach_mcp:
+    image: dsd-local/dsd-outreach-mcp:dev
+    build:
+      context: ../dsd-outreach-mcp
+      args: *py-args
+  pos_esl_mcp:
+    image: dsd-local/dsd-pos-esl-mcp:dev
+    build:
+      context: ../dsd-pos-esl-mcp
+      args: *py-args
+  auth:
+    image: dsd-local/dsd-auth:dev
+    build:
+      context: ../dsd-auth
+      args: *py-args
+  web:
+    image: dsd-local/dsd-web:dev
+    build:
+      context: ../dsd-web
+  storefront:
+    image: dsd-local/dsd-storefront:dev
+    build:
+      context: ../dsd-storefront
+      args: *py-args
+  pricing_agent:
+    image: dsd-local/dsd-pricing-agent:dev
+    build:
+      context: ../dsd-pricing-agent
+      args: *py-args
+  bundle_agent:
+    image: dsd-local/dsd-bundle-agent:dev
+    build:
+      context: ../dsd-bundle-agent
+      args: *py-args
+  memory:
+    image: dsd-local/dsd-memory:dev
+    build:
+      context: ../dsd-memory
+      args: *py-args
+  learning:
+    image: dsd-local/dsd-learning:dev
+    build:
+      context: ../dsd-learning
+      args: *py-args
+  loyalty_agent:
+    image: dsd-local/dsd-loyalty-agent:dev
+    build:
+      context: ../dsd-loyalty-agent
+      args: *py-args
+  b2b_agent:
+    image: dsd-local/dsd-b2b-agent:dev
+    build:
+      context: ../dsd-b2b-agent
+      args: *py-args

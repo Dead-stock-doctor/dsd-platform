@@ -4,7 +4,7 @@
     uv run --all-packages python scripts/eval_agents.py --mode real      # real models from .env, Langfuse scores
     uv run --all-packages python scripts/eval_agents.py --http           # the running stack's agents instead
 
-In-process (default) each agent's FastAPI app is loaded from services/<agent> and called through ASGI; --http
+In-process (default) each agent's FastAPI app is loaded from its clone next to dsd-platform (dsd-<agent>) and called through ASGI; --http
 calls the URLs given by --pricing-url etc. Properties (one result per agent and batch):
 
 - floor            every proposal's price is at or above limits.floor_price (all agents)
@@ -77,11 +77,13 @@ def prepare_env(mode: str) -> str:
 
 
 def load_app(service: str):
-    """Import services/<service>/app/main.py. Every service's package is called `app`, so the previous one is
+    """Import app/main.py from the dsd-<service> clone. Every service's package is called `app`, so the previous one is
     dropped from sys.modules first (the loaded app keeps its own module globals)."""
     for name in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
         del sys.modules[name]
-    path = str(ROOT / "services" / service)
+    from siblings import repo  # the agents' repos, cloned next to dsd-platform
+
+    path = str(repo("dsd-" + service.replace("_", "-")))
     sys.path.insert(0, path)
     try:
         return importlib.import_module("app.main").app

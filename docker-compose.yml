@@ -1,4 +1,6 @@
-# Owner: A. Build context is the repo root for every service. Stretch services: --profile stretch.
+# Owner: A. Every service runs the image its own repo's CI pushed: ghcr.io/dead-stock-doctor/<repo>:<git sha>.
+# The tags are pinned here (`make pin` sets them from the clones next to this repo); compose.dev.yml builds the
+# images from those clones instead. Stretch services: --profile stretch.
 # The context service (real weather, D62): --profile live, with CONTEXT_SOURCE=live for domain_mcp.
 # Every port is on 127.0.0.1 only: the services trust their callers, and sign-in is checked by web's nginx.
 name: dead-stock-doctor
@@ -37,27 +39,18 @@ services:
 
   simulator:  # A
     <<: *service
-    image: dsd/simulator
-    build:
-      context: .
-      dockerfile: services/simulator/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-simulator:88250332584be32ce9bd41c5206fc327a13098fc
     ports: ["127.0.0.1:8004:8004"]
 
   inventory:  # A
     <<: *service
-    image: dsd/inventory
-    build:
-      context: .
-      dockerfile: services/inventory/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-inventory:39fec7f2824a468b9dc9a448ab1a7061b2755953
     ports: ["127.0.0.1:8002:8002"]
 
   watchdog:  # A - same image as inventory
     <<: *service
-    image: dsd/inventory
-    build:
-      context: .
-      dockerfile: services/inventory/Dockerfile
-    command: ["/repo/.venv/bin/python", "-m", "app.watchdog"]
+    image: ghcr.io/dead-stock-doctor/dsd-inventory:39fec7f2824a468b9dc9a448ab1a7061b2755953
+    command: ["python", "-m", "app.watchdog"]
     environment: {METRICS_PORT: "9102"}  # D61: Prometheus scrapes the worker here (compose network only)
     depends_on:
       db: {condition: service_healthy}
@@ -66,116 +59,76 @@ services:
 
   context:  # A - real weather, events and paydays (D62); domain_mcp reads it only when CONTEXT_SOURCE=live
     <<: *service
-    image: dsd/context
-    build:
-      context: .
-      dockerfile: services/context/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-context:230943f81130e6459872db6b7525579e7d04e98e
     ports: ["127.0.0.1:8003:8003"]
     profiles: [live]
 
   orchestrator:  # B
     <<: *service
-    image: dsd/orchestrator
-    build:
-      context: .
-      dockerfile: services/orchestrator/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-orchestrator:70d214dd73ddb70dfaf538eed287fccac6f70c8b
     ports: ["127.0.0.1:8010:8010"]
 
   domain_mcp:  # B
     <<: *service
-    image: dsd/domain_mcp
-    build:
-      context: .
-      dockerfile: services/domain_mcp/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-domain-mcp:692045a259925ebb0c8a627db96c662287e7ed1d
     ports: ["127.0.0.1:8101:8101"]
     environment:  # from the shell or .env; live needs --profile live (D62)
       CONTEXT_SOURCE: ${CONTEXT_SOURCE:-simulator}
 
   outreach_mcp:  # B - offers out, café replies in (D59)
     <<: *service
-    image: dsd/outreach_mcp
-    build:
-      context: .
-      dockerfile: services/outreach_mcp/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-outreach-mcp:cd3650fff935d6cc066a303afb99eb21bb18ff94
     ports: ["127.0.0.1:8104:8104"]
 
   pos_esl_mcp:  # B - shelf labels (D59)
     <<: *service
-    image: dsd/pos_esl_mcp
-    build:
-      context: .
-      dockerfile: services/pos_esl_mcp/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-pos-esl-mcp:b6d82760719f0916bebc75975d5e260b932edb35
     ports: ["127.0.0.1:8105:8105"]
 
   auth:  # B - always on: web asks it about every request
     <<: *service
-    image: dsd/auth
-    build:
-      context: .
-      dockerfile: services/auth/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-auth:346dbe4db5aee5e929cc1c0a02921ef71717ad5c
     ports: ["127.0.0.1:8001:8001"]
 
   web:  # B - http://localhost:5173
-    image: dsd/web
-    build: web
+    image: ghcr.io/dead-stock-doctor/dsd-web:81fa2344504440fd54f607f4d13963b1e3046991
     ports: ["127.0.0.1:5173:5173"]
     depends_on: [auth, inventory, simulator, memory, learning, storefront]
 
   storefront:  # B - customer shop, business portal, KYC agent and negotiator
     <<: *service
-    image: dsd/storefront
-    build:
-      context: .
-      dockerfile: services/storefront/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-storefront:463cdfd1df383c9265c9d75a2aac2575a215b526
     ports: ["127.0.0.1:8011:8011"]
 
   pricing_agent:  # C
     <<: *service
-    image: dsd/pricing_agent
-    build:
-      context: .
-      dockerfile: services/pricing_agent/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-pricing-agent:2f8be968276167d0c35cccf3f44b3371fa3301f3
     ports: ["127.0.0.1:8201:8201"]
 
   bundle_agent:  # C
     <<: *service
-    image: dsd/bundle_agent
-    build:
-      context: .
-      dockerfile: services/bundle_agent/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-bundle-agent:a4a1be66edcb96bdf40dea9b85afd319ce286d30
     ports: ["127.0.0.1:8202:8202"]
 
   memory:  # C
     <<: *service
-    image: dsd/memory
-    build:
-      context: .
-      dockerfile: services/memory/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-memory:987d2ef9b622dd0294081dd68301653900f6c8ba
     ports: ["127.0.0.1:8005:8005"]
 
   learning:  # C
     <<: *service
-    image: dsd/learning
-    build:
-      context: .
-      dockerfile: services/learning/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-learning:44d758b564bf8b5c84ac3cc03cfca44f0bbb945d
     ports: ["127.0.0.1:8006:8006"]
 
   loyalty_agent:  # C
     <<: *service
-    image: dsd/loyalty_agent
-    build:
-      context: .
-      dockerfile: services/loyalty_agent/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-loyalty-agent:b003b590988c57b61e9c7886522685a69bcf872f
     ports: ["127.0.0.1:8203:8203"]
     profiles: [stretch]
 
   b2b_agent:  # C
     <<: *service
-    image: dsd/b2b_agent
-    build:
-      context: .
-      dockerfile: services/b2b_agent/Dockerfile
+    image: ghcr.io/dead-stock-doctor/dsd-b2b-agent:de919b1abcfdd47da41d7efdc3bc4b3da0ac5899
     ports: ["127.0.0.1:8204:8204"]
     profiles: [stretch]
 

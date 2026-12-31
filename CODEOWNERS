@@ -1,0 +1,14 @@
+# dsd-platform: A owns the stack; each team owns its scripts and results; the spec changes by agreement (all three).
+*                       @dead-stock-doctor/team-data
+docs/spec/              @dead-stock-doctor/team-data @dead-stock-doctor/team-orchestration @dead-stock-doctor/team-ai
+docs/ownership.md       @dead-stock-doctor/team-data @dead-stock-doctor/team-orchestration @dead-stock-doctor/team-ai
+README.md               @dead-stock-doctor/team-data @dead-stock-doctor/team-orchestration @dead-stock-doctor/team-ai
+CLAUDE.md               @dead-stock-doctor/team-data @dead-stock-doctor/team-orchestration @dead-stock-doctor/team-ai
+.env.example            @dead-stock-doctor/team-data @dead-stock-doctor/team-orchestration @dead-stock-doctor/team-ai
+scripts/experiment.py   @dead-stock-doctor/team-ai
+scripts/b2b_night.py    @dead-stock-doctor/team-ai
+scripts/eval_agents.py  @dead-stock-doctor/team-ai
+scripts/evals/          @dead-stock-doctor/team-ai
+results/                @dead-stock-doctor/team-ai
+tests/test_b2b_night.py @dead-stock-doctor/team-ai
+tests/test_web_copy.py  @dead-stock-doctor/team-ai @dead-stock-doctor/team-orchestration

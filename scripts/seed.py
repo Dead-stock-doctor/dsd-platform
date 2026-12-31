@@ -115,7 +115,9 @@ async def main() -> None:
         p.error("--reset-learning needs --reset")
     hostenv.load(ROOT)
     seed = args.seed if args.seed is not None else int(os.environ["SIM_SEED"])
-    sys.path.insert(0, str(ROOT / "services" / "inventory"))
+    from siblings import repo  # dsd-inventory, cloned next to dsd-platform
+
+    sys.path.insert(0, str(repo("dsd-inventory")))
     from sqlalchemy import func, select
 
     from app import store  # inventory's
