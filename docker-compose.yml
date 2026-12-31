@@ -91,7 +91,7 @@ services:
     ports: ["127.0.0.1:8001:8001"]
 
   web:  # B - http://localhost:5173
-    image: ghcr.io/dead-stock-doctor/dsd-web:e95513ad3a5ee3050a33eb98a835a69ed9a66daa
+    image: ghcr.io/dead-stock-doctor/dsd-web:67377f55e59d246262bf774cbae834eaf6d41f49
     ports: ["127.0.0.1:5173:5173"]
     depends_on: [auth, inventory, simulator, memory, learning, storefront]
 
