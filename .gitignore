@@ -7,6 +7,7 @@ results/*
 !results/README.md
 !results/curve_10.json
 !results/curve_30.json
+!results/b2b_10.json
 .pytest_cache/
 .ruff_cache/
 dist/
