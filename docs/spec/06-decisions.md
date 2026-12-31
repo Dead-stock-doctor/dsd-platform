@@ -2,6 +2,30 @@
 
 Newest first. One entry per decision: what, and why. Contract changes need an entry here and B's approval.
 
+## 2026-12-30 · The B2B agent learns from its offers (C, in B's storefront and web)
+
+No change to `contracts/`: lessons use the existing `LessonCreate`, and the new endpoints are storefront's and
+learning's own.
+
+- **D72 · Offers become lessons; managers see what became of them; openings are firmer.**
+  - storefront keeps each offer's food `category` on the deal, and records that a business was given the agent's
+    offers in a window in a new `offer_ask` table, not in memory, so a restart does not ask the agent again.
+  - `GET /manage/agent-deals` (manager or viewer) lists every agent offer with its outcome: *taken* (agreed at the
+    opening price), *bargained* (agreed after offers), *no deal*, *ignored* (untouched when the window closed) or
+    *open*; the price, the discount, and what an ordered offer brought in. The store's limit stays out. The Businesses
+    page shows these offers with their totals.
+  - learning's nightly job (learning on) reads that list as a viewer and writes one lesson per business type and
+    food category, in category `b2b:<category>`, with code-written advice and evidence ("Cafés bought 2 of 3 bakery
+    offers at about 15% off"). Each offer counts once (`learning.offer_seen`); the same group on a later night adds
+    evidence and puts the lesson on probation, as the critic's lessons do. `POST /offers/learn/{sim_day}` runs the
+    step at once for a demonstration. Why the separate category: the orchestrator asks memory for a batch's own
+    category, so shelf-price agents never see B2B lessons.
+  - b2b_agent reads the `b2b:` lessons before the shelf's when it picks offers. Its opening goes at least 45% of the
+    way to the limit for food within 12 hours, 30% within 24 and 20% within 48 (at most 60%, was 50%): in testing the
+    agent opened about ₹10 below the pack price, which saves a business too little to take.
+  - The business sees until when an offer is valid, and a "Back to the order" button beside "Take it" at the last
+    price.
+
 ## 2026-12-30 · More Grafana dashboards, and ELK as an optional log stack (C, in A's infra)
 
 No contract or service change: every panel reads metrics and logs the services already export.
