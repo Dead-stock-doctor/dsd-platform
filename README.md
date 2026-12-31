@@ -8,63 +8,89 @@ regret, turns the worst cases into lessons and updates the bandit's posteriors �
 
 **Architecture:** https://claude.ai/artifact/GTpnb1nXkwU4k4usTw5txJ
 
-## Team and ownership
+## Quick start (one page)
 
-One repo per service in the [dead-stock-doctor](https://github.com/dead-stock-doctor) organisation, split from the original monorepo with history
-(main 0cde721). This repo, **dsd-platform**, runs the whole system and holds the spec.
-
-| Person | Role | Team | Repos |
-|---|---|---|---|
-| A | Data and store | `team-data` | [dsd-common](https://github.com/dead-stock-doctor/dsd-common), [dsd-simulator](https://github.com/dead-stock-doctor/dsd-simulator), [dsd-inventory](https://github.com/dead-stock-doctor/dsd-inventory) (+ Watchdog), [dsd-context](https://github.com/dead-stock-doctor/dsd-context), dsd-platform (compose, `infra/`, `scripts/seed.py`, `scripts/run_day.py`, `scripts/demo_snapshot.py`, `demo/`) |
-| B | Orchestration and web | `team-orchestration` | [dsd-contracts](https://github.com/dead-stock-doctor/dsd-contracts), [dsd-orchestrator](https://github.com/dead-stock-doctor/dsd-orchestrator), [dsd-domain-mcp](https://github.com/dead-stock-doctor/dsd-domain-mcp), [dsd-pos-esl-mcp](https://github.com/dead-stock-doctor/dsd-pos-esl-mcp), [dsd-outreach-mcp](https://github.com/dead-stock-doctor/dsd-outreach-mcp), [dsd-auth](https://github.com/dead-stock-doctor/dsd-auth), [dsd-storefront](https://github.com/dead-stock-doctor/dsd-storefront), [dsd-web](https://github.com/dead-stock-doctor/dsd-web) |
-| C | AI and learning | `team-ai` | [dsd-pricing-agent](https://github.com/dead-stock-doctor/dsd-pricing-agent), [dsd-bundle-agent](https://github.com/dead-stock-doctor/dsd-bundle-agent), [dsd-loyalty-agent](https://github.com/dead-stock-doctor/dsd-loyalty-agent), [dsd-b2b-agent](https://github.com/dead-stock-doctor/dsd-b2b-agent), [dsd-memory](https://github.com/dead-stock-doctor/dsd-memory), [dsd-learning](https://github.com/dead-stock-doctor/dsd-learning), and here `scripts/experiment.py`, `scripts/b2b_night.py`, `scripts/eval_agents.py`, `results/` |
-
-Shared by agreement: `docs/spec/`, `README.md`, `.env.example`, `CLAUDE.md` here, and the org's CI in
-[dead-stock-doctor/.github](https://github.com/dead-stock-doctor/.github). Details and reviewers: [`docs/ownership.md`](docs/ownership.md).
-Out of scope, and what replaces each: Terraform, AKS, ACR / Argo CD, Azure Service Bus, API Management (D49).
-Secrets come from `.env`, or from Azure Key Vault when `AZURE_KEYVAULT_URL` is set (D52).
-
-## Repo map
-
-```
-dsd-contracts       shared models (sim clock, events, a2a, api) + schemas/ (JSON Schema, CI fails on drift)  (B)
-dsd-common          Redis Streams bus, sim clock, db, logging, Key Vault secrets                            (A)
-dsd-<service>       one FastAPI service per repo, each with its Dockerfile, README (port, endpoints) and CI
-dsd-web             React + Vite + TypeScript manager dashboard (nginx in front of the services)            (B)
-dsd-platform (here)
-  docker-compose.yml  the stack from the pinned ghcr.io/dead-stock-doctor images; compose.dev.yml builds clones
-  scripts/            seed.py, run_day.py, demo_snapshot.py (A) · experiment.py, b2b_night.py, eval_agents.py (C)
-  infra/              Postgres init, Prometheus/Loki/Grafana, ELK                                           (A)
-  demo/               the recorded seed-42 demo run (`make load-demo`)
-  results/            recorded experiment results (C)
-  docs/spec/          the source of truth: overview, flows, events, APIs, algorithms, rules, decisions
-  docs/plans/         the original per-person plans (PDF)
-```
-
-The services depend on `dsd-contracts` and `dsd-common` by git tag
-(`dsd-contracts @ git+https://github.com/dead-stock-doctor/dsd-contracts@v1.0.0`); a new contract version is a new tag that each service moves to.
-Every repo's CI calls one shared workflow in `dead-stock-doctor/.github` and pushes
-`ghcr.io/dead-stock-doctor/<repo>:<git sha>` (and `:main`) from main.
-
-## Quick start
-
-Needs Docker, git, [uv](https://docs.astral.sh/uv/) and `make` (on Windows without `make`, run the commands the
-Makefile shows; `scripts/repos.sh` runs in Git Bash).
+Needs Docker (about 8 GB free for the default stack), git, [uv](https://docs.astral.sh/uv/), and `make` (on Windows,
+Git Bash; `scripts/repos.sh` does what `make clone-all` / `make test-all` do).
 
 ```bash
 mkdir dead-stock-doctor && cd dead-stock-doctor
 git clone https://github.com/dead-stock-doctor/dsd-platform && cd dsd-platform
-make clone-all                # every other repo, next to this one
-cp .env.example .env          # fill in secrets; change DB_HOST_PORT / REDIS_HOST_PORT if taken
+make clone-all                # the other 18 repos, cloned next to this one
+cp .env.example .env          # Azure OpenAI settings are optional: without them agents and critic use rules
 uv sync                       # the scripts and tests run from this environment
-make up                       # the pinned images (make up-dev builds them from the clones instead)
-curl localhost:8004/health    # simulator; also 8002, 8010, 8101, 8201, 8202, 8005, 8006
+make up                       # pinned images from ghcr.io (make up-dev builds them from your clones instead)
+make load-demo                # the recorded seed-42 10-day run, loaded in seconds
+# then open http://localhost:5173/demo: the guided demo (sign in as a staff user)
+make test-all                 # every repo's tests
 make down
 ```
 
-Without Azure OpenAI settings the agents and the critic fall back to rules, so the stack still runs end to end.
+`make up PROFILES="--profile stretch --profile observability"` adds the loyalty and B2B agents and Grafana/Prometheus (see the profiles
+below). Health: `curl localhost:8004/health` (simulator), and likewise 8001, 8002, 8005, 8006, 8010, 8011, 8101, 8201, 8202.
 
-### Compose profiles
+## Repo map
+
+Twenty repos in [github.com/dead-stock-doctor](https://github.com/dead-stock-doctor), split from the original
+monorepo with history (main 0cde721; the monorepo is archived). Owners: A = `team-data`, B = `team-orchestration`,
+C = `team-ai`.
+
+| Repo | Team | What it does |
+|---|---|---|
+| [dsd-platform](https://github.com/dead-stock-doctor/dsd-platform) (here) | A | Runs the whole system: compose, `infra/`, seed/day/experiment scripts, the spec, recorded results and demo snapshot |
+| [dsd-contracts](https://github.com/dead-stock-doctor/dsd-contracts) | B | Shared Pydantic models, sim clock helpers and JSON Schemas (CI fails on drift); pinned by tag |
+| [dsd-common](https://github.com/dead-stock-doctor/dsd-common) | A | Redis Streams bus, DB, logging, metrics, Key Vault secrets; pinned by tag |
+| [dsd-simulator](https://github.com/dead-stock-doctor/dsd-simulator) | A | The simulated store: clock, shoppers, sales (`sale.completed`), day close (`day.closed`) |
+| [dsd-inventory](https://github.com/dead-stock-doctor/dsd-inventory) | A | Batches, stock, labels, proposal queue, guardrails, and the Watchdog that flags at-risk batches |
+| [dsd-context](https://github.com/dead-stock-doctor/dsd-context) | A | Live weather, events and paydays (`live` profile, optional) |
+| [dsd-orchestrator](https://github.com/dead-stock-doctor/dsd-orchestrator) | B | One pricing run per flagged batch: asks agents (A2A), calls tools (MCP), executes approved actions, revokes offers |
+| [dsd-auth](https://github.com/dead-stock-doctor/dsd-auth) | B | Sign-in (Google or local accounts) and JWTs checked by nginx |
+| [dsd-storefront](https://github.com/dead-stock-doctor/dsd-storefront) | B | Online shop and business portal: night/morning order windows, bargaining, agent offers |
+| [dsd-domain-mcp](https://github.com/dead-stock-doctor/dsd-domain-mcp) | B | Read-only MCP tools for agents: at-risk batches, stock, day context, lessons, posteriors |
+| [dsd-pos-esl-mcp](https://github.com/dead-stock-doctor/dsd-pos-esl-mcp) | B | MCP tools that apply approved prices to the till and shelf labels (simulated) |
+| [dsd-outreach-mcp](https://github.com/dead-stock-doctor/dsd-outreach-mcp) | B | MCP tools for offers out and café replies in (simulated messaging, Prompt Shields when configured) |
+| [dsd-web](https://github.com/dead-stock-doctor/dsd-web) | B | React manager dashboard, `/demo` walkthrough, shop and portal; nginx in front of everything |
+| [dsd-pricing-agent](https://github.com/dead-stock-doctor/dsd-pricing-agent) | C | Thompson-sampling shelf-price bandit |
+| [dsd-bundle-agent](https://github.com/dead-stock-doctor/dsd-bundle-agent) | C | LLM bundle (kit) proposals |
+| [dsd-loyalty-agent](https://github.com/dead-stock-doctor/dsd-loyalty-agent) | C | LLM loyalty offers (`stretch`) |
+| [dsd-b2b-agent](https://github.com/dead-stock-doctor/dsd-b2b-agent) | C | LLM café deals, business offers and bargaining (`stretch`) |
+| [dsd-memory](https://github.com/dead-stock-doctor/dsd-memory) | C | Lessons (pgvector search) and the bandit's posteriors |
+| [dsd-learning](https://github.com/dead-stock-doctor/dsd-learning) | C | Nightly replay, regret, critic lessons, learning curve, reports |
+| [.github](https://github.com/dead-stock-doctor/.github) | all | The one reusable CI workflow every repo calls, and the org profile |
+
+Services depend on `dsd-contracts` and `dsd-common` by git tag
+(`dsd-contracts @ git+https://github.com/dead-stock-doctor/dsd-contracts@v1.0.0`). Every repo's CI runs ruff and
+pytest (with Postgres + pgvector and Redis where needed) and pushes `ghcr.io/dead-stock-doctor/<repo>:<git sha>` and
+`:main` from main; `make pin` points `docker-compose.yml` at the clones' current SHAs. Shared files (`docs/spec/`,
+this README, `.env.example`, `CLAUDE.md`) change by agreement; see [`docs/ownership.md`](docs/ownership.md).
+
+## Architecture in one paragraph
+
+The **simulator** runs a store day hour by hour and publishes events on a Redis Streams bus. The **Watchdog** (in
+inventory) flags batches that will not sell before they expire (`checkpoint.due`). The **orchestrator** starts a run
+per flagged batch: agents — the **pricing** bandit and the LLM **bundle**, **loyalty** and **B2B** agents — read
+facts through **domain-mcp** and lessons from **memory**, and *propose*. **Inventory's guardrails** *decide*: small
+cuts are applied at once, larger ones wait for a manager in **web**, prices under the floor (400) or below cost
+without confirmation (428) are refused. Approved actions go out through **pos-esl-mcp** (labels) and
+**outreach-mcp** (offers); a sale that sells a batch out revokes its open offers. At 22:00 `day.closed` starts
+**learning**: it replays every batch at every discount, measures regret, updates the bandit's posteriors and has a
+critic write lessons into memory, which day-2 proposals cite. Outside text (café replies, model output) is data,
+never instructions. Full spec: [`docs/spec/`](docs/spec/) (start with `00-overview.md`); diagram:
+https://claude.ai/artifact/GTpnb1nXkwU4k4usTw5txJ
+
+## Known limitations
+
+- **Redis Streams instead of Azure Service Bus** (consumer groups, outbox, retries and a dead-letter stream; D49).
+- **Docker Compose instead of AKS**: one machine runs the whole system; no cluster, no Terraform, no Argo CD (D49).
+- **nginx `auth_request` instead of Azure API Management**: nginx in dsd-web is the only entry point (D37, D43, D49).
+- **No Terraform**: there is no cloud estate to describe; `docker-compose.yml` is the deployment.
+- **Prompt Shields: off in this demo build (no key).** Without `AZURE_CONTENT_SAFETY_ENDPOINT`/`_KEY` café and buyer
+  text is not screened; the Offers page badge and the B2B/outreach start-up logs say so. The text is still data only.
+- **All results come from simulation** (a seeded simulated store and simulated shoppers and businesses), not a real
+  shop. Learning's effect varies by seed; see [`docs/results.md`](docs/results.md) for the multi-seed check.
+- **ghcr images** must be public for `make up` to pull without `docker login ghcr.io`.
+
+## Compose profiles
 
 | Profile | Command | Adds |
 |---|---|---|
@@ -75,6 +101,13 @@ Without Azure OpenAI settings the agents and the critic fall back to rules, so t
 | `elk` | `docker compose --profile elk up -d` | Optional: logs in Elasticsearch (:9200) through Logstash, searched in Kibana (:5601) with saved searches; about 2.5 GB of memory (D71) |
 
 ## Demo
+
+**Fastest:** `make load-demo`, then open http://localhost:5173/demo, a nine-step guided walkthrough (start of day →
+Watchdog → agents propose → guardrails decide → manager approval → sale revokes offer → nightly lesson → day-2
+improvement → learning curve) built on the real pages and live data. The presenter's click-by-click script with
+fallbacks is [`docs/demo-script.md`](docs/demo-script.md).
+
+**Live, from an empty store:**
 
 ```bash
 uv run python scripts/seed.py --reset --seed 42          # empty store, 30 days of deliveries (keeps registered businesses)
